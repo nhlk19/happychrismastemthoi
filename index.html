@@ -296,12 +296,17 @@
                 <span id="distance-note"></span>
               </div>
               <div class="ornament-toast" id="sock-toast" aria-live="polite">
-                Chạm từng chiếc tất treo trên bệ lò sưởi để đọc lời nhắn của anh.
+                Chạm vào 5 chiếc tất bên cạnh để thắp sáng và đọc từng lời nhắn của anh.
               </div>
             </div>
             <div class="fireplace-visual-col">
-              <div class="mantel-stage">
+              <div class="stocking-cue-bar">
+                <span class="stocking-cue-pill" id="stocking-cue-pill">✨ Chạm vào từng chiếc tất bên dưới</span>
+                <span class="stocking-progress-pill" id="stocking-progress-pill">0 / 5</span>
+              </div>
+              <div class="mantel-stage" id="mantel-stage">
                 <div class="stockings-row" id="stockings-row"></div>
+                <div class="fireplace-embers-layer" id="fireplace-embers-layer" aria-hidden="true"></div>
                 <svg class="fireplace-svg" viewBox="0 0 340 240" role="img" aria-label="Lò sưởi Giáng Sinh">
                   <defs>
                     <radialGradient id="fireGlow" cx="50%" cy="65%" r="55%">
@@ -324,6 +329,7 @@
                   <rect x="20" y="216" width="300" height="16" rx="6" fill="#4E2A1C" />
                 </svg>
               </div>
+              <div class="mantel-mobile-note" id="mantel-mobile-note" aria-live="polite" hidden></div>
             </div>
           </div>
         </div>

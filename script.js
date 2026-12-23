@@ -19,15 +19,25 @@
     return match ? match[1] : "";
   }
 
+  let sharedAudioCtx = null;
+
+  function getAudioCtx() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sharedAudioCtx) {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume().catch(() => {});
+    }
+    return sharedAudioCtx;
+  }
+
   // Âm thanh "Tudum" điện ảnh trầm ấm & vang (Web Audio API đã mở khóa)
   function playTudumChime() {
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      if (ctx.state === "suspended") {
-        ctx.resume().catch(() => {});
-      }
+      const ctx = getAudioCtx();
+      if (!ctx) return;
       const now = ctx.currentTime;
 
       const master = ctx.createGain();
@@ -64,6 +74,56 @@
       hitTone(146.83, "sawtooth", 0.2, 0.03, 1.45, 0.26);
       hitTone(220.0, "triangle", 0.21, 0.04, 1.3, 0.18);
       hitTone(293.66, "sine", 0.22, 0.05, 1.25, 0.14);
+    } catch (e) {}
+  }
+
+  // Tiếng chuông Noel trong trẻo khi thắp sáng từng chiếc tất
+  function playStockingBellChime(index, allLitNow) {
+    try {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 587.33, 659.25, 783.99, 880.0];
+      const baseFreq = notes[index % notes.length];
+
+      function ring(freq, offset, dur, gainPeak) {
+        const osc = ctx.createOscillator();
+        const harmonic = ctx.createOscillator();
+        const g = ctx.createGain();
+        const hg = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + offset);
+        harmonic.type = "triangle";
+        harmonic.frequency.setValueAtTime(freq * 2, now + offset);
+
+        g.gain.setValueAtTime(0.0001, now + offset);
+        g.gain.linearRampToValueAtTime(gainPeak, now + offset + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+
+        hg.gain.setValueAtTime(0.0001, now + offset);
+        hg.gain.linearRampToValueAtTime(gainPeak * 0.25, now + offset + 0.01);
+        hg.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur * 0.55);
+
+        osc.connect(g);
+        harmonic.connect(hg);
+        g.connect(ctx.destination);
+        hg.connect(ctx.destination);
+
+        osc.start(now + offset);
+        harmonic.start(now + offset);
+        osc.stop(now + offset + dur + 0.04);
+        harmonic.stop(now + offset + dur * 0.6);
+      }
+
+      ring(baseFreq, 0, 0.72, 0.22);
+      ring(baseFreq * 1.5, 0.06, 0.62, 0.11);
+
+      if (allLitNow) {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          ring(f, 0.18 + idx * 0.09, 0.95, 0.14);
+        });
+      }
     } catch (e) {}
   }
 
@@ -1564,32 +1624,117 @@
 
     const row = $("stockings-row");
     const toast = $("sock-toast");
+    const mobileNote = $("mantel-mobile-note");
+    const cuePill = $("stocking-cue-pill");
+    const progressPill = $("stocking-progress-pill");
+    const mantelStage = $("mantel-stage");
+    const embersLayer = $("fireplace-embers-layer");
     const wishes = CONFIG.fireplaceWishes || [];
     if (!row) return;
+
+    const litSet = new Set();
+    let surgeTimer = null;
+    let toastTimer = null;
+
+    function spawnEmbers(count) {
+      if (!embersLayer) return;
+      for (let i = 0; i < count; i++) {
+        const spark = document.createElement("span");
+        spark.className = "ember-spark";
+        spark.style.left = `${34 + Math.random() * 32}%`;
+        spark.style.setProperty("--ex", `${Math.round((Math.random() - 0.5) * 46)}px`);
+        spark.style.setProperty("--ember-dur", `${(0.85 + Math.random() * 0.55).toFixed(2)}s`);
+        embersLayer.appendChild(spark);
+        setTimeout(() => spark.remove(), 1500);
+      }
+    }
+
+    function refreshStockingStates() {
+      const buttons = Array.from(row.querySelectorAll(".stocking-btn"));
+      const firstUnlit = buttons.find((b) => !b.classList.contains("is-lit"));
+      buttons.forEach((b) => {
+        b.classList.toggle("is-next-hint", b === firstUnlit);
+      });
+
+      const done = litSet.size === wishes.length && wishes.length > 0;
+      if (progressPill) {
+        progressPill.textContent = done ? `✓ ${litSet.size} / ${wishes.length}` : `${litSet.size} / ${wishes.length}`;
+        progressPill.classList.toggle("is-complete", done);
+      }
+      if (cuePill) {
+        cuePill.textContent = done ? "✨ Đã thắp sáng cả 5 lời nhắn ấm áp" : "✨ Chạm vào từng chiếc tất bên dưới";
+        cuePill.classList.toggle("is-complete", done);
+      }
+      if (mantelStage) {
+        mantelStage.classList.toggle("is-all-lit", done);
+      }
+    }
 
     row.innerHTML = "";
     wishes.forEach((item, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "stocking-btn";
+      btn.setAttribute("aria-label", `Thắp sáng chiếc tất số ${idx + 1}`);
       btn.style.animationDelay = `${(idx * 0.25).toFixed(2)}s`;
       btn.innerHTML = `
         <svg class="stocking-svg" viewBox="0 0 48 60" aria-hidden="true">
           <path d="M12 10 L32 10 L32 38 C32 45 40 46 40 52 C40 57 32 59 24 57 L14 54 C9 52 9 44 15 41 L15 10 Z" fill="${item.color}" />
           <rect x="10" y="6" width="24" height="10" rx="4" fill="#FBF4EA" />
+          <circle class="stocking-glow-dot" cx="22" cy="27" r="4.2" fill="#FFE07D" />
+          <path class="stocking-glow-dot" d="M22 19 L23.4 25.6 L30 27 L23.4 28.4 L22 35 L20.6 28.4 L14 27 L20.6 25.6 Z" fill="#FFF7D6" />
         </svg>
         <span class="stocking-badge">${idx + 1}</span>
       `;
       btn.addEventListener("click", (e) => {
+        const wasComplete = litSet.size === wishes.length;
+        litSet.add(idx);
+        const justCompletedAll = !wasComplete && litSet.size === wishes.length;
+
         row.querySelectorAll(".stocking-btn").forEach((b) => b.classList.remove("is-active"));
-        btn.classList.add("is-active", "is-lit");
-        if (toast) toast.textContent = item.label;
+        btn.classList.remove("is-just-lit");
+        void btn.offsetWidth;
+        btn.classList.add("is-active", "is-lit", "is-just-lit");
+
+        playStockingBellChime(idx, justCompletedAll);
+        refreshStockingStates();
+
+        const msg = `Chiếc tất ${idx + 1}/${wishes.length}: ${item.label}`;
+        if (toast) {
+          toast.textContent = msg;
+          toast.classList.remove("is-toast-pop");
+          void toast.offsetWidth;
+          toast.classList.add("is-toast-pop");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toast.classList.remove("is-toast-pop"), 900);
+        }
+        if (mobileNote) {
+          mobileNote.hidden = false;
+          mobileNote.textContent = msg;
+        }
+
+        if (mantelStage) {
+          mantelStage.classList.remove("is-ember-surge");
+          void mantelStage.offsetWidth;
+          mantelStage.classList.add("is-ember-surge");
+          clearTimeout(surgeTimer);
+          surgeTimer = setTimeout(() => mantelStage.classList.remove("is-ember-surge"), 800);
+        }
+        spawnEmbers(justCompletedAll ? 14 : 7);
+
         const rect = btn.getBoundingClientRect();
-        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, ["✦", "♥"]);
+        sparkle.burst(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+          justCompletedAll ? 22 : 14,
+          ["✦", "♥", "★"]
+        );
         e.stopPropagation();
       });
       row.appendChild(btn);
     });
+
+    refreshStockingStates();
   }
 
   function initLetterEpisode(sparkle, lightbox) {
