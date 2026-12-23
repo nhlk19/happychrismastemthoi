@@ -385,4 +385,49 @@ window.NOEL_CONFIG = {
       "Món quà lớn hơn anh giữ cho ngày hai đứa gặp lại, cùng một buổi hẹn thật trọn vẹn.",
     couponFooter: "Luôn giữ lời với em.",
   },
+
+  // GÓC DƯỚI TRANG CHỦ EM: 1) Phiếu hẹn bù, 2) Quả cầu tuyết, 4) Tách cacao & đèn dây
+  dateCoupons: [
+    {
+      code: "VÉ 01",
+      title: "Bữa Tối Không Vội Vã",
+      desc: "Một buổi ăn tối ấm áp cạnh nhau, không phải vội nhìn đồng hồ.",
+      validity: "DÙNG 1 BUỔI HẸN",
+    },
+    {
+      code: "VÉ 02",
+      title: "Dạo Đêm & Photobooth",
+      desc: "Một vòng dạo gió tối và chụp bù thật nhiều tấm photobooth mới.",
+      validity: "DÙNG 1 BUỔI CHƠI",
+    },
+    {
+      code: "VÉ 03",
+      title: "Cốc Nước Em Thèm",
+      desc: "Bất kỳ lúc nào em thèm trà sữa hay cacao nóng, anh đặt gửi em ngay.",
+      validity: "BẤT KỲ LÚC NÀO",
+    },
+    {
+      code: "VÉ 04",
+      title: "Một Cái Ôm Thật Chặt",
+      desc: "Đổi ngay một cái ôm thật lâu ngay giây đầu tiên hai đứa gặp lại.",
+      validity: "NGAY KHI GẶP LẠI",
+    },
+  ],
+
+  snowglobeNotes: [
+    "Ở xa thế này, điều anh mong nhất vẫn là tối nào em cũng ngủ thật ngon.",
+    "Mỗi lần nhìn lại ảnh em cười là thấy mùa đông bớt lạnh đi nhiều.",
+    "Noel năm nay gửi tạm góc nhỏ này, năm sau nhất định đi chơi cùng nhau.",
+    "Cảm ơn em vì vẫn luôn kiên nhẫn với tính cách đôi lúc hơi cộc của anh.",
+    "Mệt thì cứ dựa vào anh một chút, không cần lúc nào cũng tự gồng đâu.",
+    "Chờ ngày gặp lại để anh bù cho em hết những buổi hẹn mình bỏ lỡ.",
+  ],
+
+  nightBulbNotes: [
+    { color: "#F6C85F", label: "Bóng 1: Uống một ngụm nước ấm rồi hẵng đi ngủ nhé." },
+    { color: "#E05263", label: "Bóng 2: Đắp chăn kín chân, trời đêm nay lạnh lắm đấy." },
+    { color: "#4CAF80", label: "Bóng 3: Đừng thức khuya bấm điện thoại quá, hại mắt lắm." },
+    { color: "#FF9FB2", label: "Bóng 4: Có gì ấm ức hay mệt mỏi cứ nhắn kể anh nghe." },
+    { color: "#FFF2C6", label: "Bóng 5: Chúc em một đêm Giáng Sinh thật bình yên và ngủ sâu." },
+  ],
 };

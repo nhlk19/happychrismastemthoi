@@ -2270,6 +2270,246 @@
   }
 
   // =========================================================================
+  // 10B. PHẦN DƯỚI TRANG CHỦ: PHIẾU HẸN BÙ, QUẢ CẦU TUYẾT & GÓC CHILL
+  // =========================================================================
+  function initDateCoupons(sparkle) {
+    const grid = $("coupon-grid");
+    const badge = $("coupon-progress-badge");
+    const coupons = CONFIG.dateCoupons || [];
+    if (!grid || coupons.length === 0) return;
+
+    const STORAGE_KEY = "noelflix_claimed_coupons_v1";
+    let claimed = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(saved)) claimed = new Set(saved);
+    } catch (e) {}
+
+    function updateCounter() {
+      if (!badge) return;
+      const done = claimed.size === coupons.length;
+      badge.textContent = done
+        ? `✓ Đã giữ trọn ${claimed.size} / ${coupons.length} kèo`
+        : `Đã giữ ${claimed.size} / ${coupons.length} kèo`;
+      badge.classList.toggle("is-complete", done);
+    }
+
+    grid.innerHTML = "";
+    coupons.forEach((item, idx) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      const isClaimed = claimed.has(idx);
+      card.className = `coupon-ticket${isClaimed ? " is-claimed" : ""}`;
+      card.innerHTML = `
+        <div class="coupon-main">
+          <span class="coupon-code">${item.code}</span>
+          <h4 class="coupon-title">${item.title}</h4>
+          <p class="coupon-desc">${item.desc}</p>
+        </div>
+        <div class="coupon-stub">
+          <span class="coupon-validity">${item.validity}</span>
+          <span class="coupon-seal">${isClaimed ? "ĐÃ GIỮ KÈO ✓" : "GIỮ VÉ NÀY"}</span>
+        </div>
+      `;
+
+      card.addEventListener("click", () => {
+        const sealEl = card.querySelector(".coupon-seal");
+        if (claimed.has(idx)) {
+          claimed.delete(idx);
+          card.classList.remove("is-claimed");
+          if (sealEl) sealEl.textContent = "GIỮ VÉ NÀY";
+        } else {
+          claimed.add(idx);
+          card.classList.add("is-claimed");
+          if (sealEl) sealEl.textContent = "ĐÃ GIỮ KÈO ✓";
+          playStockingBellChime(idx % 5, claimed.size === coupons.length);
+          const rect = card.getBoundingClientRect();
+          sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, ["✦", "♥", "★"]);
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(claimed)));
+        } catch (e) {}
+        updateCounter();
+      });
+
+      grid.appendChild(card);
+    });
+
+    updateCounter();
+  }
+
+  function initSnowglobe(sparkle, snowSprites) {
+    const globeBtn = $("snowglobe-btn");
+    const shakeBtn = $("snowglobe-shake-btn");
+    const noteEl = $("snowglobe-note");
+    const countEl = $("snowglobe-count");
+    const canvas = $("globe-snow-canvas");
+    const viewEm = $("view-em");
+    const notes = CONFIG.snowglobeNotes || [];
+
+    let shakes = 0;
+    let swirlingBoost = 0;
+
+    if (canvas) {
+      const ctx = canvas.getContext("2d");
+      const w = (canvas.width = 194);
+      const h = (canvas.height = 194);
+      const flakes = Array.from({ length: 42 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: 3 + Math.random() * 5,
+        vy: 0.35 + Math.random() * 0.65,
+        vx: (Math.random() - 0.5) * 0.35,
+        alpha: 0.45 + Math.random() * 0.45,
+        sprite: Math.random() < 0.35 ? snowSprites.soft : snowSprites.crisp,
+      }));
+
+      let lastTick = 0;
+      function tick(now) {
+        requestAnimationFrame(tick);
+        if (document.hidden || (viewEm && viewEm.hidden)) return;
+        if (now - lastTick < 33) return;
+        lastTick = now;
+
+        if (swirlingBoost > 0) swirlingBoost *= 0.94;
+        ctx.clearRect(0, 0, w, h);
+
+        for (const f of flakes) {
+          if (swirlingBoost > 0.2) {
+            f.x += f.vx * (1 + swirlingBoost * 2.2) + (Math.random() - 0.5) * swirlingBoost;
+            f.y += f.vy - swirlingBoost * 0.55;
+          } else {
+            f.x += f.vx + Math.sin(now * 0.002 + f.y * 0.05) * 0.22;
+            f.y += f.vy;
+          }
+          if (f.y > h + 6) {
+            f.y = -6;
+            f.x = Math.random() * w;
+          }
+          if (f.y < -8) {
+            f.y = h + 4;
+            f.x = Math.random() * w;
+          }
+          if (f.x > w + 6) f.x = -6;
+          if (f.x < -6) f.x = w + 6;
+
+          ctx.globalAlpha = f.alpha;
+          ctx.drawImage(f.sprite, f.x - f.size * 0.5, f.y - f.size * 0.5, f.size, f.size);
+        }
+        ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function triggerShake(sourceEl) {
+      shakes += 1;
+      swirlingBoost = 4.2;
+      if (globeBtn) {
+        globeBtn.classList.remove("is-shaking");
+        void globeBtn.offsetWidth;
+        globeBtn.classList.add("is-shaking");
+      }
+      if (countEl) countEl.textContent = `${shakes} lần lắc`;
+      if (noteEl && notes.length > 0) {
+        noteEl.textContent = notes[(shakes - 1) % notes.length];
+      }
+      playStockingBellChime((shakes - 1) % 5, false);
+      const rect = (sourceEl || globeBtn)?.getBoundingClientRect();
+      if (rect) {
+        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, ["❄", "✦", "♥"]);
+      }
+    }
+
+    if (globeBtn) globeBtn.addEventListener("click", () => triggerShake(globeBtn));
+    if (shakeBtn) shakeBtn.addEventListener("click", () => triggerShake(globeBtn));
+  }
+
+  function initCozyNightCorner(sparkle) {
+    const bulbsRow = $("night-bulbs-row");
+    const allBtn = $("night-lights-all-btn");
+    const mugBtn = $("cocoa-mug-btn");
+    const heartsLayer = $("cocoa-hearts-layer");
+    const noteEl = $("night-chill-note");
+    const bulbItems = CONFIG.nightBulbNotes || [];
+
+    if (bulbsRow && bulbItems.length > 0) {
+      bulbsRow.innerHTML = "";
+      bulbItems.forEach((b, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "night-bulb-btn";
+        btn.style.setProperty("--bulb-color", b.color);
+        btn.style.animationDelay = `${(idx * 0.28).toFixed(2)}s`;
+        btn.setAttribute("aria-label", `Bật bóng đèn số ${idx + 1}`);
+        btn.innerHTML = `<span class="bulb-cap"></span><span class="bulb-glass"></span>`;
+
+        btn.addEventListener("click", () => {
+          btn.classList.toggle("is-lit");
+          const litCount = bulbsRow.querySelectorAll(".night-bulb-btn.is-lit").length;
+          if (allBtn) {
+            const allOn = litCount === bulbItems.length;
+            allBtn.classList.toggle("is-active", allOn);
+            allBtn.textContent = allOn ? "Đang sáng hết ✨" : "Bật hết đèn";
+          }
+          playStockingBellChime(idx % 5, litCount === bulbItems.length);
+          if (noteEl) noteEl.textContent = b.label;
+          const rect = btn.getBoundingClientRect();
+          sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 10, ["✦", "★"]);
+        });
+
+        bulbsRow.appendChild(btn);
+      });
+
+      if (allBtn) {
+        allBtn.addEventListener("click", () => {
+          const allButtons = Array.from(bulbsRow.querySelectorAll(".night-bulb-btn"));
+          const everyOn = allButtons.every((el) => el.classList.contains("is-lit"));
+          allButtons.forEach((el) => el.classList.toggle("is-lit", !everyOn));
+          allBtn.classList.toggle("is-active", !everyOn);
+          allBtn.textContent = !everyOn ? "Đang sáng hết ✨" : "Bật hết đèn";
+          if (!everyOn) {
+            playStockingBellChime(4, true);
+            if (noteEl) noteEl.textContent = "Dây đèn Noel đã bật sáng ấm hết góc nhỏ đêm nay rồi.";
+          } else if (noteEl) {
+            noteEl.textContent = "Đã dịu bớt ánh đèn cho em dễ chợp mắt nhé.";
+          }
+        });
+      }
+    }
+
+    if (mugBtn) {
+      let stirCount = 0;
+      mugBtn.addEventListener("click", () => {
+        stirCount += 1;
+        mugBtn.classList.remove("is-stirred");
+        void mugBtn.offsetWidth;
+        mugBtn.classList.add("is-stirred");
+        playStockingBellChime(stirCount % 5, false);
+
+        if (heartsLayer) {
+          for (let i = 0; i < 4; i++) {
+            const h = document.createElement("span");
+            h.className = "cocoa-heart-dot";
+            h.textContent = i % 2 === 0 ? "♥" : "✦";
+            h.style.left = `${40 + Math.random() * 20}%`;
+            h.style.setProperty("--ex", `${Math.round((Math.random() - 0.5) * 34)}px`);
+            heartsLayer.appendChild(h);
+            setTimeout(() => h.remove(), 1200);
+          }
+        }
+        if (noteEl) {
+          noteEl.textContent =
+            stirCount % 2 === 1
+              ? "Tách cacao đã được khuấy ấm — uống từng ngụm nhỏ cho ấm bụng nhé."
+              : "Thêm chút vị ngọt mùa đông gửi cho em từ xa.";
+        }
+        const rect = mugBtn.getBoundingClientRect();
+        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, ["♥", "✦"]);
+      });
+    }
+  }
+
+  // =========================================================================
   // 11. KHỞI TẠO TOÀN BỘ
   // =========================================================================
   document.addEventListener("DOMContentLoaded", () => {
@@ -2299,6 +2539,9 @@
     initPosterRow("nf-extras-track", locketData, sparkle, lightbox);
     initFireplaceEpisode(sparkle);
     initLetterEpisode(sparkle, lightbox);
+    initDateCoupons(sparkle);
+    initSnowglobe(sparkle, snowSprites);
+    initCozyNightCorner(sparkle);
 
     // Dữ liệu cho không gian Anh
     initTreeDecorator(sparkle);
