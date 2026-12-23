@@ -965,6 +965,7 @@
 
     if (switchBtn && loginScreen) {
       switchBtn.addEventListener("click", () => {
+        pauseInlineVideos();
         loginScreen.classList.remove("is-leaving");
       });
     }

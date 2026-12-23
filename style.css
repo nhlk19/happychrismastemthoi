@@ -696,19 +696,15 @@ a {
 }
 
 .nf-brand-sub {
-  border: none;
-  background: transparent;
+  display: block;
   padding: 2px 0 0;
   color: rgba(251, 244, 234, 0.78);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-align: left;
-  transition: color 0.2s ease;
-}
-
-.nf-brand-sub:hover {
-  color: var(--nf-gold);
+  pointer-events: none;
+  user-select: none;
 }
 
 .nf-navbar.is-scrolled {
