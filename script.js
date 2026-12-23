@@ -166,19 +166,24 @@
           <circle cx="20" cy="20" r="3.5" fill="#FFFDF4"/>
         </svg>`,
       "acc-light-multi": `
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-          <path d="M5 14 Q20 24 35 14" fill="none" stroke="#6E8B74" stroke-width="1.8"/>
-          <circle cx="10" cy="18" r="4.5" fill="#FF5D73"/>
-          <circle cx="20" cy="21" r="4.8" fill="#FFD166"/>
-          <circle cx="30" cy="18" r="4.5" fill="#6FE3B0"/>
+        <svg viewBox="0 0 92 36" aria-hidden="true">
+          <path d="M4 10 Q46 28 88 10" fill="none" stroke="#6E8B74" stroke-width="2"/>
+          <circle cx="14" cy="14" r="4.2" fill="#FF5D73"/>
+          <circle cx="30" cy="18" r="4.2" fill="#FFD166"/>
+          <circle cx="46" cy="20" r="4.5" fill="#6FE3B0"/>
+          <circle cx="62" cy="18" r="4.2" fill="#FFB3C6"/>
+          <circle cx="78" cy="14" r="4.2" fill="#FFE082"/>
         </svg>`,
       "acc-light-garland": `
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-          <path d="M4 16 Q20 30 36 16" fill="none" stroke="#F4D37A" stroke-width="2" stroke-dasharray="2 3"/>
-          <circle cx="9" cy="20" r="2.6" fill="#FFF6C9"/>
-          <circle cx="16" cy="23" r="3" fill="#FFE082"/>
-          <circle cx="24" cy="23" r="3" fill="#FFE082"/>
-          <circle cx="31" cy="20" r="2.6" fill="#FFF6C9"/>
+        <svg viewBox="0 0 136 44" aria-hidden="true">
+          <path d="M4 10 Q68 38 132 10" fill="none" stroke="#D9B45A" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="16" cy="17" r="3.4" fill="#FFF6C9"/>
+          <circle cx="34" cy="22" r="3.8" fill="#FFE082"/>
+          <circle cx="52" cy="25" r="4" fill="#FFF9DC"/>
+          <circle cx="68" cy="26" r="4.2" fill="#FFE082"/>
+          <circle cx="84" cy="25" r="4" fill="#FFF9DC"/>
+          <circle cx="102" cy="22" r="3.8" fill="#FFE082"/>
+          <circle cx="120" cy="17" r="3.4" fill="#FFF6C9"/>
         </svg>`,
       "acc-snowflake": `
         <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -2219,27 +2224,31 @@
       } catch (e) {}
     }
 
-    function renderPlaced() {
+    function renderPlaced(newestIndex = -1) {
       placedLayer.innerHTML = "";
       if (lightsGlowLayer) lightsGlowLayer.innerHTML = "";
 
       placedItems.forEach((p, idx) => {
         const meta = accessories.find((a) => a.id === p.id);
         const isLight = meta?.kind === "light";
+        const isGarland = p.id === "acc-light-garland";
+        const isStrand = p.id === "acc-light-multi";
 
         if (isLight && lightsGlowLayer) {
           const pool = document.createElement("span");
-          pool.className = "tree-light-pool";
+          pool.className = `tree-light-pool${isGarland ? " is-garland" : isStrand ? " is-strand" : ""}`;
           pool.style.left = `${p.x}%`;
           pool.style.top = `${p.y}%`;
-          pool.style.setProperty("--pool-glow", meta.glow || "rgba(255, 224, 130, 0.72)");
+          pool.style.setProperty("--pool-glow", meta.glow || "rgba(255, 224, 130, 0.56)");
           pool.style.animationDelay = `${((idx * 0.25) % 1.8).toFixed(2)}s`;
           lightsGlowLayer.appendChild(pool);
         }
 
         const el = document.createElement("button");
         el.type = "button";
-        el.className = `placed-ornament-item${isLight ? " is-light" : ""}`;
+        const sizeClass = isGarland ? " is-garland" : isStrand ? " is-strand" : "";
+        const justClass = idx === newestIndex ? " is-just-placed" : "";
+        el.className = `placed-ornament-item${isLight ? " is-light" : ""}${sizeClass}${justClass}`;
         el.style.left = `${p.x}%`;
         el.style.top = `${p.y}%`;
         el.innerHTML = getOrnamentSvg(p.id);
@@ -2248,7 +2257,7 @@
           e.stopPropagation();
           placedItems.splice(idx, 1);
           savePlaced();
-          renderPlaced();
+          renderPlaced(-1);
         });
         placedLayer.appendChild(el);
       });
@@ -2262,9 +2271,9 @@
       const yPct = Math.max(5, Math.min(88, ((clientY - rect.top) / rect.height) * 100));
       placedItems.push({ id: acc.id, label: acc.label, x: Number(xPct.toFixed(1)), y: Number(yPct.toFixed(1)) });
       savePlaced();
-      renderPlaced();
+      renderPlaced(placedItems.length - 1);
       playStockingBellChime(placedItems.length % 5, false);
-      sparkle.burst(clientX, clientY, 12, acc.kind === "light" ? ["✦", "★"] : ["✦", "♥"]);
+      sparkle.burst(clientX, clientY, 10, acc.kind === "light" ? ["✦", "★"] : ["✦", "♥"]);
       if (statusMsg) statusMsg.textContent = `Đã gắn "${acc.label}" lên cây thông.`;
     }
 
