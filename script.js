@@ -1538,6 +1538,47 @@
     }
   }
 
+  function buildPosterCard(item, cardClass, mediaClass, capClass, sparkle, lightbox) {
+    const card = document.createElement("article");
+    card.className = cardClass;
+    const media = document.createElement("div");
+    media.className = item.contain ? `${mediaClass} is-contain` : mediaClass;
+
+    if (item.type === "video") {
+      const { box } = lightbox.createInlineClipElement(item);
+      media.appendChild(box);
+    } else {
+      const img = document.createElement("img");
+      img.src = item.src;
+      img.alt = item.title || "Kỷ niệm";
+      img.loading = "lazy";
+      img.decoding = "async";
+      const zoomBtn = document.createElement("button");
+      zoomBtn.type = "button";
+      zoomBtn.className = "media-zoom-trigger";
+      zoomBtn.addEventListener("click", () => {
+        const rect = card.getBoundingClientRect();
+        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, ["✦", "♥"]);
+        lightbox.open({
+          type: "image",
+          src: item.src,
+          title: item.title || "Kỷ niệm",
+          caption: item.caption || "",
+        });
+      });
+      media.appendChild(img);
+      media.appendChild(zoomBtn);
+    }
+
+    const cap = document.createElement("div");
+    cap.className = capClass;
+    cap.innerHTML = `<strong>${item.title || "Kỷ niệm"}</strong><span>${item.caption || ""}</span>`;
+
+    card.appendChild(media);
+    card.appendChild(cap);
+    return card;
+  }
+
   function initPosterRow(containerId, items, sparkle, lightbox, options = {}) {
     const stage = $(containerId);
     if (!stage || !Array.isArray(items)) return;
@@ -1550,45 +1591,94 @@
 
     stage.innerHTML = "";
     items.forEach((item) => {
-      const card = document.createElement("article");
-      card.className = cardClass;
-      const media = document.createElement("div");
-      media.className = mediaClass;
-
-      if (item.type === "video") {
-        const { box } = lightbox.createInlineClipElement(item);
-        media.appendChild(box);
-      } else {
-        const img = document.createElement("img");
-        img.src = item.src;
-        img.alt = item.title || "Kỷ niệm";
-        img.loading = "lazy";
-        img.decoding = "async";
-        const zoomBtn = document.createElement("button");
-        zoomBtn.type = "button";
-        zoomBtn.className = "media-zoom-trigger";
-        zoomBtn.addEventListener("click", () => {
-          const rect = card.getBoundingClientRect();
-          sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, ["✦", "♥"]);
-          lightbox.open({
-            type: "image",
-            src: item.src,
-            title: item.title || "Kỷ niệm",
-            caption: item.caption || "",
-          });
-        });
-        media.appendChild(img);
-        media.appendChild(zoomBtn);
-      }
-
-      const cap = document.createElement("div");
-      cap.className = capClass;
-      cap.innerHTML = `<strong>${item.title || "Kỷ niệm"}</strong><span>${item.caption || ""}</span>`;
-
-      card.appendChild(media);
-      card.appendChild(cap);
-      stage.appendChild(card);
+      stage.appendChild(buildPosterCard(item, cardClass, mediaClass, capClass, sparkle, lightbox));
     });
+  }
+
+  function initMomentsTree(containerId, items, sparkle, lightbox) {
+    const stage = $(containerId);
+    if (!stage || !Array.isArray(items)) return;
+
+    const tierSizes = [1, 2, 3, 4, 4];
+    const ornamentIds = [
+      ["acc-star", "acc-bauble-red"],
+      ["acc-bell", "acc-bow"],
+      ["acc-candy", "acc-snowflake"],
+      ["acc-bauble-gold", "acc-heart"],
+      ["acc-bow", "acc-bell"],
+    ];
+
+    function makeOrnamentBtn(ornId, idx) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "moment-tree-ornament";
+      btn.style.animationDelay = `${(idx * 0.35).toFixed(2)}s`;
+      btn.setAttribute("aria-label", "Đồ trang trí cây thông");
+      btn.innerHTML = getOrnamentSvg(ornId);
+      btn.addEventListener("click", (e) => {
+        playStockingBellChime(idx % 5, false);
+        const rect = btn.getBoundingClientRect();
+        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, ["✦", "★", "♥"]);
+        e.stopPropagation();
+      });
+      return btn;
+    }
+
+    stage.innerHTML = "";
+    let cursor = 0;
+    let tierIndex = 0;
+
+    while (cursor < items.length) {
+      const count = tierSizes[tierIndex] || 4;
+      const slice = items.slice(cursor, cursor + count);
+      cursor += slice.length;
+
+      const tier = document.createElement("div");
+      tier.className = "moments-tree-tier";
+      const widthPct = Math.min(98, 28 + slice.length * 18);
+      tier.style.setProperty("--tier-width", `${widthPct}%`);
+
+      const garland = document.createElement("div");
+      garland.className = "moments-tier-garland";
+      garland.setAttribute("aria-hidden", "true");
+      tier.appendChild(garland);
+
+      const row = document.createElement("div");
+      row.className = "moments-tier-row";
+
+      const pair = ornamentIds[tierIndex % ornamentIds.length];
+      row.appendChild(makeOrnamentBtn(pair[0], tierIndex * 2));
+
+      const cardsWrap = document.createElement("div");
+      cardsWrap.className = slice.length === 1 ? "moments-tier-cards is-apex" : "moments-tier-cards";
+      slice.forEach((item) => {
+        cardsWrap.appendChild(
+          buildPosterCard(
+            item,
+            "moment-polaroid-card",
+            "moment-polaroid-frame",
+            "moment-polaroid-cap",
+            sparkle,
+            lightbox
+          )
+        );
+      });
+      row.appendChild(cardsWrap);
+      row.appendChild(makeOrnamentBtn(pair[1], tierIndex * 2 + 1));
+
+      tier.appendChild(row);
+      stage.appendChild(tier);
+      tierIndex += 1;
+    }
+
+    const starBtn = $("moments-tree-star");
+    if (starBtn) {
+      starBtn.addEventListener("click", () => {
+        playStockingBellChime(4, true);
+        const rect = starBtn.getBoundingClientRect();
+        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22, ["★", "✦", "♥"]);
+      });
+    }
   }
 
   // =========================================================================
@@ -2176,11 +2266,7 @@
 
     // Dữ liệu cho không gian Em
     initAdventRow(sparkle, lightbox);
-    initPosterRow("floating-gallery-stage", CONFIG.floatingMemories || [], sparkle, lightbox, {
-      cardClass: "moment-polaroid-card",
-      mediaClass: "moment-polaroid-frame",
-      capClass: "moment-polaroid-cap",
-    });
+    initMomentsTree("floating-gallery-stage", CONFIG.floatingMemories || [], sparkle, lightbox);
     const locketData = (CONFIG.locketGallery || []).map((c, idx) => ({
       src: c.src,
       title: c.title || `Khoảnh khắc ${idx + 1}`,

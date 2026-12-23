@@ -1304,7 +1304,7 @@ a {
 .view-subpage {
   position: relative;
   min-height: 100dvh;
-  padding: 84px 16px 100px;
+  padding: 104px 16px 100px;
   background:
     radial-gradient(ellipse at 50% 15%, rgba(143, 29, 44, 0.26), transparent 55%),
     radial-gradient(circle at 80% 80%, rgba(25, 68, 51, 0.22), transparent 55%),
@@ -1317,7 +1317,7 @@ a {
 }
 
 .subpage-shell {
-  width: min(980px, 100%);
+  width: min(1040px, 100%);
   margin: 0 auto;
 }
 
@@ -1350,43 +1350,166 @@ a {
   height: 230px;
 }
 
-.moments-page-grid {
+.moments-tree-showcase {
+  position: relative;
+  margin-top: 10px;
+  padding: 22px 14px 18px;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 68% 46% at 50% 10%, rgba(243, 201, 105, 0.14), transparent 65%),
+    linear-gradient(180deg, #163026 0%, #0f251d 52%, #1d0c10 100%);
+  border: 1px solid rgba(228, 189, 109, 0.5);
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(18, 7, 9, 0.28);
+  overflow: hidden;
+}
+
+.moments-tree-showcase::before {
+  content: "";
+  position: absolute;
+  inset: 28px 6% 42px;
+  background: linear-gradient(180deg, rgba(35, 92, 66, 0.5) 0%, rgba(24, 68, 49, 0.65) 100%);
+  clip-path: polygon(50% 0%, 96% 100%, 4% 100%);
+  pointer-events: none;
+}
+
+.moments-tree-topper {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.moments-star-btn {
+  width: 56px;
+  height: 56px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  filter: drop-shadow(0 0 16px rgba(243, 201, 105, 0.9));
+  animation: twinkleStar 2.2s ease-in-out infinite;
+  transition: transform 0.25s ease;
+}
+
+.moments-star-btn:hover {
+  transform: scale(1.16) rotate(8deg);
+}
+
+.moments-star-hint {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 248, 236, 0.12);
+  border: 1px solid rgba(243, 201, 105, 0.36);
+  color: var(--nf-gold);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.moments-tree-grid {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.moments-tree-tier {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.moments-tier-garland {
+  width: min(var(--tier-width, 100%), 100%);
+  height: 16px;
+  border-top: 2px dashed rgba(243, 201, 105, 0.42);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  pointer-events: none;
+  margin-bottom: -6px;
+}
+
+.moments-tier-row {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.moments-tier-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  padding-top: 8px;
+  gap: 12px;
+  width: 100%;
+  max-width: 680px;
+}
+
+.moments-tier-cards.is-apex {
+  grid-template-columns: minmax(0, 220px);
+  justify-content: center;
+}
+
+.moment-tree-ornament {
+  display: none;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.45));
+  transform-origin: top center;
+  animation: bulbSway 3.2s ease-in-out infinite;
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.moment-tree-ornament:hover {
+  transform: scale(1.22);
+  filter: drop-shadow(0 0 14px rgba(243, 201, 105, 0.92));
+}
+
+.moment-tree-ornament svg {
+  width: 100%;
+  height: 100%;
 }
 
 .moment-polaroid-card {
   position: relative;
   background: #fcf7ef;
   border-radius: 6px;
-  padding: 8px 8px 12px;
-  border: 1px solid rgba(212, 175, 106, 0.55);
-  box-shadow: 0 12px 28px rgba(28, 10, 12, 0.22);
+  padding: 8px 8px 11px;
+  border: 1px solid rgba(212, 175, 106, 0.62);
+  box-shadow: 0 12px 28px rgba(10, 5, 6, 0.42);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .moment-polaroid-card::before {
   content: "";
   position: absolute;
-  top: -8px;
+  top: -7px;
   left: 50%;
-  width: 44px;
-  height: 14px;
+  width: 40px;
+  height: 13px;
   transform: translateX(-50%) rotate(-2deg);
-  background: rgba(212, 175, 106, 0.52);
+  background: rgba(243, 201, 105, 0.72);
   border-radius: 2px;
   z-index: 3;
 }
 
-.moment-polaroid-card:nth-child(odd) { transform: rotate(-1.4deg); }
-.moment-polaroid-card:nth-child(even) { transform: rotate(1.4deg); }
-.moment-polaroid-card:hover { transform: rotate(0deg) translateY(-4px) scale(1.02); z-index: 5; }
+.moment-polaroid-card:nth-child(odd) { transform: rotate(-1.5deg); }
+.moment-polaroid-card:nth-child(even) { transform: rotate(1.5deg); }
+.moment-polaroid-card:hover { transform: rotate(0deg) translateY(-5px) scale(1.03); z-index: 6; box-shadow: 0 18px 34px rgba(0, 0, 0, 0.56); }
 
 .moment-polaroid-frame {
   position: relative;
-  aspect-ratio: 4 / 4.8;
+  aspect-ratio: 4 / 4.6;
   border-radius: 3px;
   overflow: hidden;
   background: #efe2d4;
@@ -1399,24 +1522,46 @@ a {
   object-fit: cover;
 }
 
+.moment-polaroid-frame.is-contain {
+  background: #fffcf6;
+  padding: 8px;
+}
+
+.moment-polaroid-frame.is-contain img {
+  object-fit: contain;
+}
+
 .moment-polaroid-cap {
-  margin-top: 8px;
+  margin-top: 7px;
   text-align: center;
 }
 
 .moment-polaroid-cap strong {
   display: block;
   font-family: var(--font-editorial);
-  font-size: 1rem;
+  font-size: 0.94rem;
   color: var(--crimson);
 }
 
 .moment-polaroid-cap span {
   display: block;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--ink-muted);
   margin-top: 2px;
-  line-height: 1.4;
+  line-height: 1.38;
+}
+
+.moments-tree-base {
+  position: relative;
+  z-index: 3;
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.moments-base-svg {
+  width: min(260px, 75%);
+  height: auto;
 }
 
 /* ==========================================================================
@@ -1425,7 +1570,7 @@ a {
 .view-fireplace {
   position: relative;
   min-height: 100dvh;
-  padding: 84px 16px 100px;
+  padding: 104px 16px 100px;
   overflow: hidden;
   background:
     radial-gradient(ellipse at 50% 85%, rgba(229, 122, 53, 0.24), transparent 58%),
@@ -1929,9 +2074,14 @@ a {
   .nf-switch-banner { padding: 10px 44px 0; }
   .nf-space-card { flex: 0 0 240px; }
   .subpage-card { padding: 30px 34px 36px; }
+  .view-subpage, .view-fireplace { padding-top: 112px; }
   .advent-page-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .advent-page-grid .advent-card { height: 268px; }
-  .moments-page-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .moments-tree-showcase { padding: 28px 26px 22px; }
+  .moments-tier-cards { display: flex; flex-wrap: nowrap; justify-content: center; gap: 18px; width: auto; max-width: none; }
+  .moments-tier-cards .moment-polaroid-card { flex: 0 0 184px; width: 184px; }
+  .moments-tier-cards.is-apex .moment-polaroid-card { flex: 0 0 212px; width: 212px; }
+  .moment-tree-ornament { display: inline-flex; }
   .fireplace-room-card { padding: 32px 36px; }
   .falling-photo-item { width: 92px; }
   .anh-panel-card { padding: 30px 36px 34px; }

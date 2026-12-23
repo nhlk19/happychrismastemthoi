@@ -191,7 +191,7 @@ window.NOEL_CONFIG = {
     },
   ],
 
-  // Khoảnh khắc & Clip ("Phần tự design" còn lại — không gian Em)
+  // Khoảnh khắc & Clip + Sticker & Sắc màu Noel xếp thành cây thông kỷ niệm (14 khung)
   floatingMemories: [
     {
       title: "Cuốn sổ Bon Appetit",
@@ -218,10 +218,70 @@ window.NOEL_CONFIG = {
       caption: "Khoảnh khắc nghịch ngợm đầy tiếng cười.",
     },
     {
+      title: "Tách cacao đêm đông",
+      type: "image",
+      src: "assets/noel/noel-cocoa.jpg",
+      caption: "Hơi ấm cacao ngọt nhẹ cho đêm lạnh.",
+    },
+    {
       title: "Locket 5:20 CH",
       type: "video",
       src: "assets/extra/extra-locket-fur.mp4",
       caption: "Đoạn clip ngắn trong chiếc áo lông ấm.",
+    },
+    {
+      title: "Trà sữa đêm Noel",
+      type: "image",
+      contain: true,
+      src: "assets/stickers/sticker-boba.jpg",
+      caption: "Cứ thèm trà sữa là hai má phồng lên ngay.",
+    },
+    {
+      title: "Ánh đèn tuần lộc",
+      type: "image",
+      src: "assets/noel/noel-reindeer.jpg",
+      caption: "Ánh đèn nhỏ sưởi ấm đêm Giáng Sinh.",
+    },
+    {
+      title: "Đòi quà Noel",
+      type: "image",
+      contain: true,
+      src: "assets/stickers/sticker-kitty.jpg",
+      caption: "Biểu cảm đòi quà không trượt phát nào.",
+    },
+    {
+      title: "Bánh gừng mùa đông",
+      type: "image",
+      src: "assets/noel/noel-gingerbread.jpg",
+      caption: "Hai chiếc bánh gừng sánh đôi mùa lạnh.",
+    },
+    {
+      title: "Mắt tròn xoe",
+      type: "image",
+      contain: true,
+      src: "assets/stickers/sticker-hamster.jpg",
+      caption: "Chớp mắt ngây thơ vô số tội.",
+    },
+    {
+      title: "Quả cầu tuyết",
+      type: "image",
+      contain: true,
+      src: "assets/noel/noel-snowglobe.svg",
+      caption: "Ngôi nhà tuyết nhỏ lấp lánh ánh vàng.",
+    },
+    {
+      title: "Tất treo đầu giường",
+      type: "image",
+      contain: true,
+      src: "assets/noel/noel-stockings.svg",
+      caption: "Gửi gắm thêm thật nhiều điều ước bình an.",
+    },
+    {
+      title: "Chế độ nhây",
+      type: "image",
+      contain: true,
+      src: "assets/stickers/sticker-patrick.jpg",
+      caption: "Lúc nào cũng sẵn sàng trêu anh.",
     },
   ],
 
