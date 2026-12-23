@@ -142,16 +142,16 @@
 
         <!-- Điều hướng khi đang ở hồ sơ Em -->
         <nav class="nf-nav-links" id="nav-links-em" aria-label="Điều hướng góc của Em">
-          <button type="button" class="nf-nav-link-btn" data-open-episode="letter">Thư của anh</button>
-          <button type="button" class="nf-nav-link-btn" data-open-episode="fireplace">Lò sưởi</button>
-          <button type="button" class="nf-nav-link-btn" data-open-episode="advent">6 Ô quà</button>
-          <button type="button" class="nf-nav-link-btn" data-open-episode="moments">Khoảnh khắc</button>
+          <button type="button" class="nf-nav-link-btn is-active" data-em-tab="home" data-back-em aria-current="page">Trang chủ</button>
+          <button type="button" class="nf-nav-link-btn" data-em-tab="fireplace" data-open-episode="fireplace">Lò sưởi</button>
+          <button type="button" class="nf-nav-link-btn" data-em-tab="advent" data-open-episode="advent">6 Ô quà</button>
+          <button type="button" class="nf-nav-link-btn" data-em-tab="moments" data-open-episode="moments">Khoảnh khắc</button>
         </nav>
 
         <!-- Điều hướng khi đang ở hồ sơ Anh -->
         <nav class="nf-nav-links" id="nav-links-anh" hidden aria-label="Điều hướng góc của Anh">
-          <a href="#anh-tree-section">Trang trí cây thông</a>
-          <a href="#anh-reply-section">Lời chúc gửi anh</a>
+          <a href="#anh-tree-section" class="nf-nav-link-btn is-active" data-anh-tab="tree">Trang trí cây thông</a>
+          <a href="#anh-reply-section" class="nf-nav-link-btn" data-anh-tab="reply">Lời chúc gửi anh</a>
           <button type="button" class="nf-nav-link-btn nf-nav-accent" data-switch-to="em">← Về phần của Em</button>
         </nav>
       </div>

@@ -1109,6 +1109,15 @@
       });
     }
 
+    function setActiveEmTab(tabKey) {
+      if (!navEm) return;
+      navEm.querySelectorAll("[data-em-tab]").forEach((btn) => {
+        const active = btn.getAttribute("data-em-tab") === tabKey;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-current", active ? "page" : "false");
+      });
+    }
+
     function openEmSubpage(pageKey) {
       const targetView = emSubpages[pageKey];
       if (!targetView) return;
@@ -1118,6 +1127,7 @@
       if (viewAnh) viewAnh.hidden = true;
       hideAllEmSubpages();
       targetView.hidden = false;
+      setActiveEmTab(pageKey);
       if (ambientOrbit) ambientOrbit.style.display = "none";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1127,6 +1137,7 @@
       hideAllEmSubpages();
       if (viewAnh) viewAnh.hidden = true;
       if (viewEm) viewEm.hidden = false;
+      setActiveEmTab("home");
       if (ambientOrbit) ambientOrbit.style.display = "";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1149,6 +1160,7 @@
       if (viewAnh) viewAnh.hidden = !isAnh;
       if (navEm) navEm.hidden = isAnh;
       if (navAnh) navAnh.hidden = !isAnh;
+      if (!isAnh) setActiveEmTab("home");
       if (ambientOrbit) ambientOrbit.style.display = isAnh ? "none" : "";
 
       if (prof.id === "em") {
@@ -1230,6 +1242,16 @@
 
     if (fireplaceBackBtn) {
       fireplaceBackBtn.addEventListener("click", backToEmHome);
+    }
+
+    if (navAnh) {
+      navAnh.addEventListener("click", (e) => {
+        const anhTab = e.target.closest("[data-anh-tab]");
+        if (!anhTab) return;
+        navAnh.querySelectorAll("[data-anh-tab]").forEach((el) => {
+          el.classList.toggle("is-active", el === anhTab);
+        });
+      });
     }
 
     if (logoBtn) {
