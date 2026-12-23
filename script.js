@@ -2479,9 +2479,9 @@
     if (windowBtn) {
       let clicks = 0;
       const windowJokes = [
-        "Kéo rèm kín vào kẻo gió lùa lại rét run bây giờ!",
-        "Ngoài kia tuyết rơi mặc kệ, trong chăn cứ phải ấm trước đã.",
-        "Nách đỡ lạnh chưa, chưn có bị cóng không đấy hả em :)))",
+        "Đóng kín cửa sổ lại để gió lạnh ở ngoài, giữ ấm trong phòng nhé.",
+        "Tuyết ngoài kia rơi mặc kệ, trong chăn cứ phải ấm áp trước đã.",
+        "Đêm nay ôm tạm gối ôm ngủ ngon, gặp lại anh ôm bù cho em.",
       ];
       windowBtn.addEventListener("click", () => {
         clicks += 1;

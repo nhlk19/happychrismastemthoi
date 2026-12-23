@@ -421,14 +421,14 @@ window.NOEL_CONFIG = {
     "Lắc mạnh thế rơi hết tuyết vào mặt anh bây giờ ơ kìa.",
     "Ở xa không véo má được nên tạm lắc quả cầu đỡ ghiền zậy.",
     "Trời lạnh vãi ra mà cứ thích mặc phong phanh, nhờn gien đi!",
-    "Thôi ngoan đi ngủ sớm đi, mai anh mua đồ ngon bù cho.",
+    "Thơm cái nách giờ :)))",
   ],
 
   nightBulbNotes: [
-    { color: "#F6C85F", label: "Bóng 1: Uống ngụm nước ấm đi không khô họng bây giờ." },
-    { color: "#E05263", label: "Bóng 2: Đắp chăn kín chân vào, thò chân ra ma kéo đấy :)))" },
-    { color: "#4CAF80", label: "Bóng 3: Cất điện thoại đi ngủ sớm đi, thức khuya mắt như gấu trúc giờ." },
-    { color: "#FF9FB2", label: "Bóng 4: Có ai trêu hay làm em mệt thì mách anh xử lý hết." },
-    { color: "#FFF2C6", label: "Bóng 5: Chúc bé ngủ ngon, mơ thấy anh nhiều vào nhé!" },
+    { color: "#F6C85F", label: "Bóng 1: Uống ngụm nước ấm trước khi ngủ cho đỡ rát họng." },
+    { color: "#E05263", label: "Bóng 2: Kéo chăn kín vai, đêm nay gió mùa về lạnh lắm." },
+    { color: "#4CAF80", label: "Bóng 3: Cất điện thoại sớm đi ngủ, sáng mai anh gọi em dậy." },
+    { color: "#FF9FB2", label: "Bóng 4: Có chuyện gì mệt cứ nhắn anh nghe, đừng giữ một mình." },
+    { color: "#FFF2C6", label: "Bóng 5: Chúc em một đêm Giáng Sinh bình yên và ngủ thật sâu." },
   ],
 };
