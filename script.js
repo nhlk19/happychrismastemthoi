@@ -2202,6 +2202,11 @@
     const placedLayer = $("placed-ornaments-layer");
     const counterEl = $("decorate-counter");
     const statusMsg = $("decorate-status-msg");
+    const angleBadge = $("decorate-angle-badge");
+    const rotateLeftBtn = $("rotate-left-btn");
+    const rotateResetBtn = $("rotate-reset-btn");
+    const rotateRightBtn = $("rotate-right-btn");
+    const removeSelBtn = $("remove-selected-btn");
     const undoBtn = $("undo-ornament-btn");
     const clearBtn = $("clear-ornament-btn");
 
@@ -2212,6 +2217,9 @@
     renderRealisticBareTree(treeArtCanvas);
 
     let selectedAcc = accessories[0] || null;
+    let pendingRot = 0;
+    let activePlacedIdx = -1;
+    let suppressNextTreeClick = false;
     let placedItems = [];
     try {
       const saved = JSON.parse(localStorage.getItem(TREE_STORAGE_KEY) || "[]");
@@ -2224,6 +2232,38 @@
       } catch (e) {}
     }
 
+    function updateAngleUi() {
+      const hasSel = activePlacedIdx >= 0 && activePlacedIdx < placedItems.length;
+      const deg = hasSel ? (placedItems[activePlacedIdx].rot || 0) : pendingRot;
+      if (angleBadge) angleBadge.textContent = `${deg}°`;
+      if (removeSelBtn) removeSelBtn.hidden = !hasSel;
+    }
+
+    function applyRotation(deltaOrReset) {
+      const hasSel = activePlacedIdx >= 0 && activePlacedIdx < placedItems.length;
+      if (hasSel) {
+        const current = placedItems[activePlacedIdx].rot || 0;
+        const next = deltaOrReset === null ? 0 : current + deltaOrReset;
+        placedItems[activePlacedIdx].rot = ((next % 360) + 360) % 360;
+        if (placedItems[activePlacedIdx].rot > 180) placedItems[activePlacedIdx].rot -= 360;
+        savePlaced();
+
+        const btn = placedLayer.children[activePlacedIdx];
+        const rotBox = btn?.querySelector(".ornament-rot-box");
+        if (rotBox) rotBox.style.transform = `rotate(${placedItems[activePlacedIdx].rot}deg)`;
+        if (lightsGlowLayer && lightsGlowLayer.children[activePlacedIdx]) {
+          // giữ ánh sáng đúng tâm vị trí món
+        }
+        if (statusMsg) statusMsg.textContent = `Đã xoay "${placedItems[activePlacedIdx].label}" góc ${placedItems[activePlacedIdx].rot}°.`;
+      } else {
+        pendingRot = deltaOrReset === null ? 0 : pendingRot + deltaOrReset;
+        if (pendingRot > 180) pendingRot -= 360;
+        if (pendingRot < -180) pendingRot += 360;
+        if (statusMsg) statusMsg.textContent = `Góc gắn kế tiếp: ${pendingRot}°. Chạm lên cây để đặt.`;
+      }
+      updateAngleUi();
+    }
+
     function renderPlaced(newestIndex = -1) {
       placedLayer.innerHTML = "";
       if (lightsGlowLayer) lightsGlowLayer.innerHTML = "";
@@ -2233,35 +2273,87 @@
         const isLight = meta?.kind === "light";
         const isGarland = p.id === "acc-light-garland";
         const isStrand = p.id === "acc-light-multi";
+        const rot = Number(p.rot || 0);
 
+        let poolEl = null;
         if (isLight && lightsGlowLayer) {
-          const pool = document.createElement("span");
-          pool.className = `tree-light-pool${isGarland ? " is-garland" : isStrand ? " is-strand" : ""}`;
-          pool.style.left = `${p.x}%`;
-          pool.style.top = `${p.y}%`;
-          pool.style.setProperty("--pool-glow", meta.glow || "rgba(255, 224, 130, 0.56)");
-          pool.style.animationDelay = `${((idx * 0.25) % 1.8).toFixed(2)}s`;
-          lightsGlowLayer.appendChild(pool);
+          poolEl = document.createElement("span");
+          poolEl.className = `tree-light-pool${isGarland ? " is-garland" : isStrand ? " is-strand" : ""}`;
+          poolEl.style.left = `${p.x}%`;
+          poolEl.style.top = `${p.y}%`;
+          poolEl.style.setProperty("--pool-glow", meta.glow || "rgba(255, 224, 130, 0.56)");
+          poolEl.style.animationDelay = `${((idx * 0.25) % 1.8).toFixed(2)}s`;
+          lightsGlowLayer.appendChild(poolEl);
         }
 
         const el = document.createElement("button");
         el.type = "button";
         const sizeClass = isGarland ? " is-garland" : isStrand ? " is-strand" : "";
         const justClass = idx === newestIndex ? " is-just-placed" : "";
-        el.className = `placed-ornament-item${isLight ? " is-light" : ""}${sizeClass}${justClass}`;
+        const editClass = idx === activePlacedIdx ? " is-editing" : "";
+        el.className = `placed-ornament-item${isLight ? " is-light" : ""}${sizeClass}${justClass}${editClass}`;
         el.style.left = `${p.x}%`;
         el.style.top = `${p.y}%`;
-        el.innerHTML = getOrnamentSvg(p.id);
-        el.title = `${p.label} (chạm để gỡ)`;
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
+        el.innerHTML = `<span class="ornament-rot-box" style="transform: rotate(${rot}deg);">${getOrnamentSvg(p.id)}</span>`;
+        el.title = `${p.label} (chạm để chọn/xoay, kéo để di chuyển, bấm đúp để gỡ)`;
+
+        // Kéo di chuyển mượt mà hoặc chạm để chọn xoay
+        el.addEventListener("pointerdown", (ev) => {
+          ev.stopPropagation();
+          activePlacedIdx = idx;
+          placedLayer.querySelectorAll(".placed-ornament-item").forEach((n, j) => n.classList.toggle("is-editing", j === idx));
+          updateAngleUi();
+
+          const startX = ev.clientX;
+          const startY = ev.clientY;
+          let moved = false;
+
+          function onMove(moveEv) {
+            if (!moved && Math.hypot(moveEv.clientX - startX, moveEv.clientY - startY) < 4) return;
+            moved = true;
+            const rect = treeCanvasWrap.getBoundingClientRect();
+            const nx = Math.max(8, Math.min(92, ((moveEv.clientX - rect.left) / rect.width) * 100));
+            const ny = Math.max(5, Math.min(89, ((moveEv.clientY - rect.top) / rect.height) * 100));
+            p.x = Number(nx.toFixed(1));
+            p.y = Number(ny.toFixed(1));
+            el.style.left = `${p.x}%`;
+            el.style.top = `${p.y}%`;
+            if (poolEl) {
+              poolEl.style.left = `${p.x}%`;
+              poolEl.style.top = `${p.y}%`;
+            }
+          }
+
+          function onUp() {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp);
+            if (moved) {
+              suppressNextTreeClick = true;
+              savePlaced();
+              if (statusMsg) statusMsg.textContent = `Đã dời "${p.label}" sang vị trí mới.`;
+            } else if (statusMsg) {
+              statusMsg.textContent = `Đang chọn "${p.label}" (${p.rot || 0}°) — dùng nút Xoay góc hoặc kéo di chuyển.`;
+            }
+          }
+
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp);
+        });
+
+        el.addEventListener("dblclick", (ev) => {
+          ev.stopPropagation();
           placedItems.splice(idx, 1);
+          activePlacedIdx = -1;
           savePlaced();
           renderPlaced(-1);
         });
+
+        el.addEventListener("click", (ev) => ev.stopPropagation());
         placedLayer.appendChild(el);
       });
+
       if (counterEl) counterEl.textContent = `Đã gắn ${placedItems.length} món`;
+      updateAngleUi();
     }
 
     function placeAt(clientX, clientY, acc) {
@@ -2269,12 +2361,19 @@
       const rect = treeCanvasWrap.getBoundingClientRect();
       const xPct = Math.max(10, Math.min(90, ((clientX - rect.left) / rect.width) * 100));
       const yPct = Math.max(5, Math.min(88, ((clientY - rect.top) / rect.height) * 100));
-      placedItems.push({ id: acc.id, label: acc.label, x: Number(xPct.toFixed(1)), y: Number(yPct.toFixed(1)) });
+      placedItems.push({
+        id: acc.id,
+        label: acc.label,
+        x: Number(xPct.toFixed(1)),
+        y: Number(yPct.toFixed(1)),
+        rot: pendingRot,
+      });
+      activePlacedIdx = placedItems.length - 1;
       savePlaced();
-      renderPlaced(placedItems.length - 1);
+      renderPlaced(activePlacedIdx);
       playStockingBellChime(placedItems.length % 5, false);
       sparkle.burst(clientX, clientY, 10, acc.kind === "light" ? ["✦", "★"] : ["✦", "♥"]);
-      if (statusMsg) statusMsg.textContent = `Đã gắn "${acc.label}" lên cây thông.`;
+      if (statusMsg) statusMsg.textContent = `Đã gắn "${acc.label}". Bấm ↺ / ↻ nếu muốn xoay góc hoặc kéo chỉnh vị trí.`;
     }
 
     tray.innerHTML = "";
@@ -2289,6 +2388,9 @@
         tray.querySelectorAll(".accessory-btn").forEach((b) => b.classList.remove("is-selected"));
         btn.classList.add("is-selected");
         selectedAcc = acc;
+        activePlacedIdx = -1;
+        placedLayer.querySelectorAll(".placed-ornament-item").forEach((n) => n.classList.remove("is-editing"));
+        updateAngleUi();
       });
       btn.addEventListener("dragstart", (e) => {
         selectedAcc = acc;
@@ -2298,6 +2400,10 @@
     });
 
     treeCanvasWrap.addEventListener("click", (e) => {
+      if (suppressNextTreeClick) {
+        suppressNextTreeClick = false;
+        return;
+      }
       if (e.target.closest(".placed-ornament-item")) return;
       placeAt(e.clientX, e.clientY, selectedAcc);
     });
@@ -2307,25 +2413,42 @@
       placeAt(e.clientX, e.clientY, selectedAcc);
     });
 
+    if (rotateLeftBtn) rotateLeftBtn.addEventListener("click", () => applyRotation(-15));
+    if (rotateRightBtn) rotateRightBtn.addEventListener("click", () => applyRotation(15));
+    if (rotateResetBtn) rotateResetBtn.addEventListener("click", () => applyRotation(null));
+    if (removeSelBtn) {
+      removeSelBtn.addEventListener("click", () => {
+        if (activePlacedIdx >= 0 && activePlacedIdx < placedItems.length) {
+          placedItems.splice(activePlacedIdx, 1);
+          activePlacedIdx = -1;
+          savePlaced();
+          renderPlaced(-1);
+        }
+      });
+    }
+
     if (undoBtn) {
       undoBtn.addEventListener("click", () => {
         if (placedItems.length > 0) {
           placedItems.pop();
+          activePlacedIdx = placedItems.length - 1;
           savePlaced();
-          renderPlaced();
+          renderPlaced(-1);
         }
       });
     }
     if (clearBtn) {
       clearBtn.addEventListener("click", () => {
         placedItems = [];
+        activePlacedIdx = -1;
+        pendingRot = 0;
         savePlaced();
-        renderPlaced();
+        renderPlaced(-1);
         if (statusMsg) statusMsg.textContent = "Đã gỡ hết đồ, cây thông mộc sẵn sàng để em gắn lại.";
       });
     }
 
-    renderPlaced();
+    renderPlaced(-1);
   }
 
   function initAnhWishesSection(sparkle) {
