@@ -2344,11 +2344,25 @@
     const noteEl = $("snowglobe-note");
     const countEl = $("snowglobe-count");
     const canvas = $("globe-snow-canvas");
+    const charmEl = globeBtn ? globeBtn.querySelector(".globe-mini-photo") : null;
     const viewEm = $("view-em");
     const notes = CONFIG.snowglobeNotes || [];
 
     let shakes = 0;
     let swirlingBoost = 0;
+
+    // Vật lý thả tự do cho quả ảnh tròn trôi & nảy trong vòm cầu thủy tinh
+    const domeRadius = 92;
+    const charmRadius = 31;
+    const maxDist = domeRadius - charmRadius;
+    const cx = 97;
+    const cy = 97;
+    let px = cx;
+    let py = 64;
+    let pvx = 0.52;
+    let pvy = 0.36;
+    let prot = 0;
+    let pvr = 0.4;
 
     if (canvas) {
       const ctx = canvas.getContext("2d");
@@ -2368,17 +2382,14 @@
       function tick(now) {
         requestAnimationFrame(tick);
         if (document.hidden || (viewEm && viewEm.hidden)) return;
-        if (now - lastTick < 33) return;
+        if (now - lastTick < 24) return;
         lastTick = now;
 
         if (swirlingBoost > 0) swirlingBoost *= 0.955;
         ctx.clearRect(0, 0, w, h);
 
-        const cx = w * 0.5;
-        const cy = h * 0.5;
         for (const f of flakes) {
           if (swirlingBoost > 0.25) {
-            // Xoáy tròn tuyết bên trong cầu khi lắc mạnh
             const dx = f.x - cx;
             const dy = f.y - cy;
             f.x += (-dy * 0.045 * swirlingBoost) + (Math.random() - 0.5) * swirlingBoost * 0.9;
@@ -2402,6 +2413,38 @@
           ctx.drawImage(f.sprite, f.x - f.size * 0.5, f.y - f.size * 0.5, f.size, f.size);
         }
         ctx.globalAlpha = 1;
+
+        // Cập nhật vị trí thả tự do của quả ảnh bên trong cầu
+        if (charmEl) {
+          pvx *= 0.986;
+          pvy *= 0.986;
+          pvr *= 0.985;
+          const speed = Math.hypot(pvx, pvy);
+          if (speed < 0.48) {
+            pvx += Math.sin(now * 0.0011) * 0.035;
+            pvy += Math.cos(now * 0.0009) * 0.03;
+          }
+          px += pvx;
+          py += pvy;
+          prot += pvr;
+
+          const dx = px - cx;
+          const dy = py - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > maxDist && dist > 0) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            px = cx + nx * maxDist;
+            py = cy + ny * maxDist;
+            const dot = pvx * nx + pvy * ny;
+            if (dot > 0) {
+              pvx = (pvx - 2 * dot * nx) * 0.88;
+              pvy = (pvy - 2 * dot * ny) * 0.88;
+              pvr = (pvx * 0.65) - (pvy * 0.35);
+            }
+          }
+          charmEl.style.transform = `translate3d(${(px - charmRadius).toFixed(1)}px, ${(py - charmRadius).toFixed(1)}px, 0) rotate(${prot.toFixed(1)}deg)`;
+        }
       }
       requestAnimationFrame(tick);
     }
@@ -2410,6 +2453,11 @@
     function triggerShake(sourceEl) {
       shakes += 1;
       swirlingBoost = 7.4;
+      const angle = Math.random() * Math.PI * 2;
+      const kick = 5.6 + Math.random() * 3.2;
+      pvx += Math.cos(angle) * kick;
+      pvy += Math.sin(angle) * kick - 2.4;
+      pvr = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6);
       if (globeBtn) {
         globeBtn.classList.remove("is-shaking");
         void globeBtn.offsetWidth;
