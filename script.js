@@ -1778,6 +1778,7 @@
         cuePill.classList.toggle("is-complete", done);
       }
       if (mantelStage) {
+        mantelStage.setAttribute("data-fire-level", String(Math.min(5, litSet.size)));
         mantelStage.classList.toggle("is-all-lit", done);
       }
     }

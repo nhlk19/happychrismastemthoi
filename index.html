@@ -309,21 +309,56 @@
                 <div class="fireplace-embers-layer" id="fireplace-embers-layer" aria-hidden="true"></div>
                 <svg class="fireplace-svg" viewBox="0 0 340 240" role="img" aria-label="Lò sưởi Giáng Sinh">
                   <defs>
-                    <radialGradient id="fireGlow" cx="50%" cy="65%" r="55%">
-                      <stop offset="0%" stop-color="#FFE082" stop-opacity="0.95" />
-                      <stop offset="60%" stop-color="#E57A35" stop-opacity="0.45" />
-                      <stop offset="100%" stop-color="#2D100D" stop-opacity="0" />
+                    <radialGradient id="fireGlow" cx="50%" cy="70%" r="58%">
+                      <stop offset="0%" stop-color="#FFF0A8" stop-opacity="0.98" />
+                      <stop offset="45%" stop-color="#FF9E3D" stop-opacity="0.62" />
+                      <stop offset="78%" stop-color="#C94520" stop-opacity="0.22" />
+                      <stop offset="100%" stop-color="#210D0C" stop-opacity="0" />
                     </radialGradient>
+                    <linearGradient id="flameOuterGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+                      <stop offset="0%" stop-color="#D9441E" />
+                      <stop offset="55%" stop-color="#F27929" />
+                      <stop offset="100%" stop-color="#FFB84D" />
+                    </linearGradient>
+                    <linearGradient id="flameMidGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+                      <stop offset="0%" stop-color="#F26B24" />
+                      <stop offset="65%" stop-color="#FFAF40" />
+                      <stop offset="100%" stop-color="#FFE082" />
+                    </linearGradient>
+                    <linearGradient id="flameInnerGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+                      <stop offset="0%" stop-color="#FFD25A" />
+                      <stop offset="70%" stop-color="#FFF0A6" />
+                      <stop offset="100%" stop-color="#FFFCEE" />
+                    </linearGradient>
+                    <clipPath id="fireboxClip">
+                      <path d="M95 218 L95 112 Q170 72 245 112 L245 218 Z" />
+                    </clipPath>
                   </defs>
                   <rect x="26" y="18" width="288" height="18" rx="6" fill="#633827" />
                   <rect x="40" y="36" width="260" height="182" rx="10" fill="#8C2F39" />
                   <path d="M40 72 H300 M40 108 H300 M40 144 H300" stroke="rgba(255,235,215,0.16)" stroke-width="1.5" />
                   <path d="M95 218 L95 112 Q170 72 245 112 L245 218 Z" fill="#210D0C" />
-                  <ellipse cx="170" cy="174" rx="82" ry="54" fill="url(#fireGlow)" class="fire-aura" />
-                  <path class="flame f-outer" d="M170 116 C198 148, 206 184, 170 202 C134 184, 142 148, 170 116 Z" fill="#E97233" />
-                  <path class="flame f-inner" d="M170 140 C188 160, 192 186, 170 200 C148 186, 152 160, 170 140 Z" fill="#FFE07D" />
-                  <rect x="130" y="196" width="80" height="14" rx="7" fill="#4E2A1C" transform="rotate(-6 170 203)" />
-                  <rect x="134" y="198" width="74" height="13" rx="6" fill="#3B1E13" transform="rotate(7 170 203)" />
+                  <g clip-path="url(#fireboxClip)">
+                    <ellipse cx="170" cy="172" rx="88" ry="66" fill="url(#fireGlow)" class="fire-aura" />
+                    <ellipse cx="170" cy="209" rx="54" ry="11" fill="#FF6D28" class="coal-glow" />
+                    <g class="fire-cluster" id="fireplace-fire-cluster">
+                      <path class="flame f-halo" d="M170 116 C192 142, 214 166, 206 196 C198 209, 142 209, 134 196 C126 166, 148 142, 170 116 Z" fill="url(#flameOuterGrad)" opacity="0.72" />
+                      <path class="flame f-side-l" d="M142 150 C154 164, 158 186, 145 202 C130 198, 126 174, 142 150 Z" fill="url(#flameMidGrad)" />
+                      <path class="flame f-side-r" d="M198 152 C214 174, 210 198, 195 202 C182 186, 186 164, 198 152 Z" fill="url(#flameMidGrad)" />
+                      <path class="flame f-outer" d="M170 124 C188 145, 202 172, 192 197 C184 209, 156 209, 148 197 C138 172, 152 145, 170 124 Z" fill="url(#flameMidGrad)" />
+                      <path class="flame f-inner" d="M170 148 C184 166, 188 188, 170 202 C152 188, 156 166, 170 148 Z" fill="url(#flameInnerGrad)" />
+                      <circle class="fire-spark-mote m1" cx="156" cy="144" r="1.9" fill="#FFF3B0" />
+                      <circle class="fire-spark-mote m2" cx="185" cy="138" r="1.6" fill="#FFD166" />
+                      <circle class="fire-spark-mote m3" cx="171" cy="128" r="2.1" fill="#FFF9DC" />
+                    </g>
+                    <g class="coal-embers">
+                      <ellipse cx="144" cy="208" rx="9" ry="4" fill="#FF8C3B" />
+                      <ellipse cx="170" cy="211" rx="12" ry="4.5" fill="#FFB347" />
+                      <ellipse cx="195" cy="208" rx="9" ry="4" fill="#FF7324" />
+                    </g>
+                  </g>
+                  <rect x="128" y="198" width="84" height="14" rx="7" fill="#522B1C" transform="rotate(-6 170 205)" />
+                  <rect x="132" y="200" width="76" height="13" rx="6" fill="#3A1D12" transform="rotate(7 170 205)" />
                   <rect x="52" y="0" width="12" height="18" rx="3" fill="#FFF7EE" />
                   <circle cx="58" cy="-4" r="4" fill="#FFE07D" class="tree-twinkle t1" />
                   <rect x="20" y="216" width="300" height="16" rx="6" fill="#4E2A1C" />
