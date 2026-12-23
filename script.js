@@ -2070,6 +2070,83 @@
     }
   }
 
+  // Mã hóa / giải mã link chia sẻ kỷ niệm (?share=...) hoạt động không cần server
+  let openedFromShareLink = false;
+
+  function encodeShareToken(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = "";
+    bytes.forEach((b) => {
+      bin += String.fromCharCode(b);
+    });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeShareToken(token) {
+    const b64 = token.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((token.length + 3) % 4);
+    const bin = atob(b64);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function importShareFromUrl() {
+    try {
+      const token = new URLSearchParams(window.location.search).get("share");
+      if (!token) return false;
+      const data = decodeShareToken(token);
+      if (!data || typeof data !== "object") return false;
+      openedFromShareLink = true;
+
+      const accessories = CONFIG.treeDecorateSection?.accessories || [];
+      if (Array.isArray(data.t)) {
+        const treeItems = data.t.map((p) => {
+          const meta = accessories.find((a) => a.id === p.i);
+          return {
+            id: p.i,
+            label: meta ? meta.label : "Phụ kiện",
+            x: Number(p.x || 50),
+            y: Number(p.y || 50),
+            rot: Number(p.r || 0),
+          };
+        });
+        localStorage.setItem("noel_shared_tree_v3", JSON.stringify(treeItems));
+      }
+      if (Array.isArray(data.r)) {
+        localStorage.setItem("noel_bae_replies_v1", JSON.stringify(data.r));
+      }
+      if (Array.isArray(data.c)) {
+        localStorage.setItem("noelflix_claimed_coupons_v1", JSON.stringify(data.c));
+      }
+      if (typeof data.h === "number") {
+        localStorage.setItem("noel_remote_hug_count_v2", String(data.h));
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function buildCurrentShareUrl() {
+    let tree = [];
+    let replies = [];
+    let coupons = [];
+    let hugs = 0;
+    try {
+      tree = JSON.parse(localStorage.getItem("noel_shared_tree_v3") || "[]");
+      replies = JSON.parse(localStorage.getItem("noel_bae_replies_v1") || "[]");
+      coupons = JSON.parse(localStorage.getItem("noelflix_claimed_coupons_v1") || "[]");
+      hugs = Number(localStorage.getItem("noel_remote_hug_count_v2") || 0);
+    } catch (e) {}
+    const payload = {
+      t: Array.isArray(tree) ? tree.map((p) => ({ i: p.id, x: p.x, y: p.y, r: p.rot || 0 })) : [],
+      r: Array.isArray(replies) ? replies.slice(0, 6) : [],
+      c: Array.isArray(coupons) ? coupons : [],
+      h: hugs,
+    };
+    const token = encodeShareToken(payload);
+    return `${window.location.origin}${window.location.pathname}?share=${token}`;
+  }
+
   function renderRealisticBareTree(canvas) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -2240,6 +2317,7 @@
     const removeSelBtn = $("remove-selected-btn");
     const undoBtn = $("undo-ornament-btn");
     const clearBtn = $("clear-ornament-btn");
+    const downloadTreeBtn = $("download-tree-btn");
 
     const accessories = CONFIG.treeDecorateSection?.accessories || [];
     const TREE_STORAGE_KEY = "noel_shared_tree_v3";
@@ -2490,21 +2568,99 @@
       });
     }
 
-    renderPlaced(-1);
+    async function exportTreePng() {
+      if (!treeArtCanvas) return;
+      const snap = document.createElement("canvas");
+      snap.width = treeArtCanvas.width;
+      snap.height = treeArtCanvas.height;
+      const sctx = snap.getContext("2d");
+      sctx.drawImage(treeArtCanvas, 0, 0);
 
-    firebaseRead("tree").then((data) => {
-      if (data && Array.isArray(data.items)) {
-        placedItems = data.items;
-        activePlacedIdx = -1;
+      for (const p of placedItems) {
+        const meta = accessories.find((a) => a.id === p.id);
+        const px = (p.x / 100) * snap.width;
+        const py = (p.y / 100) * snap.height;
+        const isLight = meta?.kind === "light";
+        const isGarland = p.id === "acc-light-garland";
+        const isStrand = p.id === "acc-light-multi";
+
+        if (isLight) {
+          const rx = isGarland ? 146 : isStrand ? 108 : 74;
+          const ry = isGarland ? 64 : isStrand ? 54 : 74;
+          const g = sctx.createRadialGradient(px, py, 2, px, py, rx);
+          g.addColorStop(0, meta.glow || "rgba(255, 224, 130, 0.72)");
+          g.addColorStop(1, "rgba(255, 224, 130, 0)");
+          sctx.save();
+          sctx.translate(px, py);
+          sctx.scale(1, ry / rx);
+          sctx.fillStyle = g;
+          sctx.beginPath();
+          sctx.arc(0, 0, rx, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.restore();
+        }
+
+        const wPx = (isGarland ? 136 : isStrand ? 92 : isLight ? 34 : 32) * (snap.width / 355);
+        const hPx = (isGarland ? 44 : isStrand ? 36 : isLight ? 34 : 32) * (snap.width / 355);
+        const rawSvg = getOrnamentSvg(p.id).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
+        const blob = new Blob([rawSvg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
         try {
-          localStorage.setItem(TREE_STORAGE_KEY, JSON.stringify(placedItems));
-        } catch (e) {}
-        renderPlaced(-1);
-        if (placedItems.length > 0 && statusMsg) {
-          statusMsg.textContent = `Đã tải cây thông (${placedItems.length} món) đồng bộ Online.`;
+          const img = new Image();
+          await new Promise((resolve) => {
+            img.onload = resolve;
+            img.onerror = resolve;
+            img.src = url;
+          });
+          sctx.save();
+          sctx.translate(px, py);
+          sctx.rotate(((Number(p.rot || 0)) * Math.PI) / 180);
+          sctx.drawImage(img, -wPx / 2, -hPx / 2, wPx, hPx);
+          sctx.restore();
+        } finally {
+          URL.revokeObjectURL(url);
         }
       }
-    });
+
+      sctx.font = "600 18px Georgia, serif";
+      sctx.fillStyle = "rgba(243, 212, 162, 0.85)";
+      sctx.textAlign = "right";
+      sctx.fillText("NOELFLIX • 24.12.2026", snap.width - 22, snap.height - 20);
+
+      const link = document.createElement("a");
+      link.download = "cay-thong-giang-sinh.png";
+      link.href = snap.toDataURL("image/png");
+      link.click();
+
+      playStockingBellChime(4, true);
+      if (statusMsg) statusMsg.textContent = "Đã tải ảnh cây thông về máy để gửi cho anh rồi.";
+    }
+
+    if (downloadTreeBtn) {
+      downloadTreeBtn.addEventListener("click", () => {
+        exportTreePng().catch(() => {
+          if (statusMsg) statusMsg.textContent = "Chưa tải được ảnh, em thử bấm lại hoặc dùng nút Tạo link nhé.";
+        });
+      });
+    }
+
+    renderPlaced(-1);
+
+    if (!openedFromShareLink) {
+      firebaseRead("tree").then((data) => {
+        if (data && Array.isArray(data.items)) {
+          placedItems = data.items;
+          activePlacedIdx = -1;
+          try {
+            localStorage.setItem(TREE_STORAGE_KEY, JSON.stringify(placedItems));
+          } catch (e) {}
+          renderPlaced(-1);
+          if (placedItems.length > 0 && statusMsg) {
+            statusMsg.textContent = `Đã tải cây thông (${placedItems.length} món) đồng bộ Online.`;
+          }
+        }
+      });
+    }
   }
 
   function initAnhWishesSection(sparkle) {
@@ -2575,8 +2731,9 @@
     }
 
     async function loadCloudReplies() {
-      if (!endpoint) {
+      if (!endpoint || openedFromShareLink) {
         renderReplies(localReplies);
+        if (openedFromShareLink && syncBadge) syncBadge.textContent = "Mở từ link chia sẻ";
         return;
       }
       try {
@@ -2679,15 +2836,17 @@
       });
     }
 
-    firebaseRead("hugs").then((data) => {
-      if (data && typeof data.count === "number" && data.count > hugCount) {
-        hugCount = data.count;
-        if (hugCountEl) hugCountEl.textContent = String(hugCount);
-        try {
-          localStorage.setItem(HUG_KEY, String(hugCount));
-        } catch (e) {}
-      }
-    });
+    if (!openedFromShareLink) {
+      firebaseRead("hugs").then((data) => {
+        if (data && typeof data.count === "number" && data.count > hugCount) {
+          hugCount = data.count;
+          if (hugCountEl) hugCountEl.textContent = String(hugCount);
+          try {
+            localStorage.setItem(HUG_KEY, String(hugCount));
+          } catch (e) {}
+        }
+      });
+    }
   }
 
   // =========================================================================
@@ -2763,15 +2922,17 @@
 
     renderCoupons();
 
-    firebaseRead("coupons").then((data) => {
-      if (data && Array.isArray(data.claimed)) {
-        claimed = new Set(data.claimed);
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(claimed)));
-        } catch (e) {}
-        renderCoupons();
-      }
-    });
+    if (!openedFromShareLink) {
+      firebaseRead("coupons").then((data) => {
+        if (data && Array.isArray(data.claimed)) {
+          claimed = new Set(data.claimed);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(claimed)));
+          } catch (e) {}
+          renderCoupons();
+        }
+      });
+    }
   }
 
   function initSnowglobe(sparkle, snowSprites) {
@@ -3009,6 +3170,7 @@
   // =========================================================================
   document.addEventListener("DOMContentLoaded", () => {
     hydrateStaticText();
+    importShareFromUrl();
     const snowSprites = createSnowSprites();
     initSnowCanvas(snowSprites);
     initBillboardSnowCanvas(snowSprites);
@@ -3045,6 +3207,26 @@
     const navbar = $("nf-navbar");
     window.addEventListener("scroll", () => {
       if (navbar) navbar.classList.toggle("is-scrolled", window.scrollY > 24);
+    });
+
+    // Nút tạo link chia sẻ kỷ niệm (?share=...) chứa cây thông, lá thư và kèo hẹn
+    document.addEventListener("click", async (e) => {
+      const shareBtn = e.target.closest("[data-copy-share-link]");
+      if (!shareBtn) return;
+      const shareUrl = buildCurrentShareUrl();
+      const rect = shareBtn.getBoundingClientRect();
+      sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, ["✦", "♥"]);
+      playStockingBellChime(3, true);
+
+      const treeStatus = $("decorate-status-msg");
+      const replyStatus = $("reply-save-status");
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        if (treeStatus) treeStatus.textContent = "Đã copy link cây thông & lá thư — dán gửi cho anh nhé!";
+        if (replyStatus) replyStatus.textContent = "Đã copy link kỷ niệm — dán gửi anh qua tin nhắn nhé!";
+      } catch (err) {
+        window.prompt("Copy đường link kỷ niệm bên dưới gửi cho anh nhé:", shareUrl);
+      }
     });
 
     // Nút lướt trái/phải cho từng hàng ảnh (hoạt động mượt trên cả điện thoại và laptop)
