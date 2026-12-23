@@ -447,8 +447,11 @@
         if (!window.YT || !window.YT.Player) return;
         const playerVars = {
           autoplay: 0,
-          controls: 1,
+          controls: 0,
           playsinline: 1,
+          fs: 0,
+          disablekb: 1,
+          iv_load_policy: 3,
           rel: 0,
           modestbranding: 1,
           start: startSeconds,
@@ -457,15 +460,20 @@
         if (endSeconds) playerVars.end = endSeconds;
 
         ytPlayer = new window.YT.Player("yt-player", {
-          width: "220",
-          height: "112",
+          width: "200",
+          height: "200",
           videoId,
           playerVars,
           events: {
             onReady: (e) => {
               ytReady = true;
               const iframe = e.target.getIframe && e.target.getIframe();
-              if (iframe) iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+              if (iframe) {
+                iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+                iframe.setAttribute("playsinline", "1");
+                iframe.setAttribute("webkit-playsinline", "1");
+                iframe.removeAttribute("allowfullscreen");
+              }
               if (wantPlay) tryStartYouTube();
             },
             onStateChange: (event) => {

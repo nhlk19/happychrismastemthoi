@@ -1618,37 +1618,71 @@ a {
 .coupon-footer { font-size: 0.76rem; font-weight: 700; color: var(--pine); }
 
 /* ==========================================================================
-   MINI TV NHẠC NOEL (LUÔN HIỆN GÓC DƯỚI PHẢI)
+   MINI NHẠC NOEL GÓC DƯỚI NHỎ GỌN (CHỈ PHÁT NHẠC, KHÔNG PHÓNG TO TRÊN MOBILE)
    ========================================================================== */
 .music-widget {
   position: fixed;
-  right: 14px;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  z-index: 80;
-  width: 228px;
-  border-radius: 12px;
-  background: rgba(20, 20, 20, 0.95);
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 97;
+  width: 210px;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, 0.92);
   border: 1px solid rgba(228, 189, 109, 0.45);
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
   overflow: hidden;
 }
 
-.music-widget.needs-tap { box-shadow: 0 0 0 2px #f2d594, 0 18px 42px rgba(0, 0, 0, 0.65); }
-.music-widget-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: #fff; }
+.music-widget.needs-tap { box-shadow: 0 0 0 2px #f2d594, 0 12px 30px rgba(0, 0, 0, 0.6); }
+.music-widget-head { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; color: #fff; }
 .music-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.vinyl-disc { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, var(--nf-red) 0 28%, #0a0a0a 30% 100%); display: grid; place-items: center; animation: spinSlow 4.5s linear infinite; animation-play-state: paused; }
+.vinyl-disc { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, var(--nf-red) 0 28%, #0a0a0a 30% 100%); display: grid; place-items: center; animation: spinSlow 4.5s linear infinite; animation-play-state: paused; }
 .music-widget.is-playing .vinyl-disc { animation-play-state: running; }
 .vinyl-core { width: 5px; height: 5px; border-radius: 50%; background: #fff; }
 .music-meta { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .music-meta strong { font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .music-meta span { font-size: 0.62rem; color: var(--nf-gold); }
 .music-head-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-.music-mini-btn { width: 24px; height: 24px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 0.7rem; display: grid; place-items: center; }
-.music-tv-screen { padding: 6px; background: #0e0e0e; }
-.music-tv-screen iframe, #yt-player { width: 100%; height: 112px; border-radius: 6px; border: none; display: block; }
+.music-mini-btn { width: 26px; height: 26px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 0.72rem; display: grid; place-items: center; }
+
+/* Giữ kích thước thật 200x200 bên trong để YouTube không chặn, thu nhỏ gọn vào góc chỉ phát nhạc */
+.music-tv-screen {
+  position: relative;
+  height: 0;
+  overflow: hidden;
+  padding: 0;
+  background: #0e0e0e;
+}
+
+#yt-player-wrap {
+  position: fixed;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: 200px;
+  height: 200px;
+  transform: scale(0.18);
+  transform-origin: bottom right;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 96;
+}
+
+#yt-player-wrap iframe,
+#yt-player {
+  width: 200px;
+  height: 200px;
+  border: none;
+  display: block;
+}
+
+.music-widget.needs-tap .music-tv-screen {
+  height: auto;
+  padding: 6px 10px 8px;
+}
+
 .music-widget.is-collapsed .music-tv-screen { display: none; }
 .music-tv-screen.is-file-mode #yt-player-wrap { display: none; }
-.music-help-tip, .music-file-warning { margin: 5px 0 0; padding: 6px 8px; border-radius: 6px; background: #fff4dd; color: var(--ink); font-size: 0.66rem; line-height: 1.35; }
+.music-help-tip, .music-file-warning { margin: 4px 0 0; padding: 6px 8px; border-radius: 8px; background: #fff4dd; color: var(--ink); font-size: 0.65rem; line-height: 1.35; }
 .music-file-warning p { margin: 0 0 5px; }
 .music-localhost-link { display: inline-block; padding: 3px 8px; border-radius: 999px; background: var(--nf-red); color: #fff; font-weight: 700; }
 
@@ -1717,8 +1751,7 @@ a {
 }
 
 @media (max-width: 520px) {
-  .music-widget { width: 192px; right: 8px; bottom: 8px; }
-  .music-tv-screen iframe, #yt-player { height: 98px; }
+  .music-widget { width: 186px; right: 8px; bottom: 8px; }
   .nf-profile-card { width: 106px; }
   .nf-profile-avatar-box { width: 102px; height: 102px; }
 }

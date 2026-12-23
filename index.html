@@ -519,7 +519,10 @@
     </div>
   </div>
 
-  <!-- Mini TV Nhạc Noel -->
+  <!-- Đĩa nhạc Noel góc dưới (chỉ phát nhạc, không phóng to video YouTube trên mobile) -->
+  <div id="yt-player-wrap" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
   <aside class="music-widget" id="music-widget" aria-label="Trình phát nhạc Noel">
     <div class="music-widget-head">
       <div class="music-head-left">
@@ -531,19 +534,15 @@
       </div>
       <div class="music-head-actions">
         <button id="music-play-btn" class="music-mini-btn" type="button" aria-label="Phát hoặc tạm dừng nhạc">▶</button>
-        <button id="music-collapse-btn" class="music-mini-btn" type="button" aria-label="Thu gọn hoặc mở khung nhạc">▾</button>
       </div>
     </div>
     <div class="music-tv-screen" id="music-tv-screen">
-      <div id="yt-player-wrap">
-        <div id="yt-player"></div>
-      </div>
       <audio id="local-audio" loop preload="auto"></audio>
       <p class="music-help-tip" id="music-help-tip" hidden>
-        Chạm nút ▶ giữa khung video để bật tiếng.
+        Chạm nút ▶ bên trên để bật nhạc Noel.
       </p>
       <div class="music-file-warning" id="music-file-warning" hidden>
-        <p>Đang mở trực tiếp dạng file (<code>file://</code>) nên YouTube chặn nhúng. Hệ thống bật tạm <strong>Hộp Nhạc Noel</strong>, hoặc mở qua:</p>
+        <p>Đang mở file trực tiếp (<code>file://</code>). Mở qua link web để nghe nhạc YouTube:</p>
         <a href="http://localhost:4173" class="music-localhost-link">http://localhost:4173</a>
       </div>
     </div>
