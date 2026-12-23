@@ -2427,7 +2427,8 @@
   function initCozyNightCorner(sparkle) {
     const bulbsRow = $("night-bulbs-row");
     const allBtn = $("night-lights-all-btn");
-    const windowBtn = $("night-window-btn");
+    const mugBtn = $("cocoa-mug-btn");
+    const heartsLayer = $("cocoa-hearts-layer");
     const noteEl = $("night-chill-note");
     const bulbItems = CONFIG.nightBulbNotes || [];
 
@@ -2476,20 +2477,37 @@
       }
     }
 
-    if (windowBtn) {
-      let clicks = 0;
-      const windowJokes = [
-        "Đóng kín cửa sổ lại để gió lạnh ở ngoài, giữ ấm trong phòng nhé.",
-        "Tuyết ngoài kia rơi mặc kệ, trong chăn cứ phải ấm áp trước đã.",
-        "Đêm nay ôm tạm gối ôm ngủ ngon, gặp lại anh ôm bù cho em.",
+    if (mugBtn) {
+      let stirCount = 0;
+      const cocoaNotes = [
+        "Khuấy ly cacao nóng cho tay bớt lạnh nào, nhớ thổi nhẹ kẻo bỏng lưỡi!",
+        "Ngọt vừa đủ chưa hay để anh gửi thêm một viên kẹo bông?",
+        "Uống từng ngụm nhỏ thôi rồi rúc vào chăn ngủ cho ngon nhé.",
+        "Ly cacao này pha riêng cho công chúa giữ ấm đêm Noel đấy!",
       ];
-      windowBtn.addEventListener("click", () => {
-        clicks += 1;
-        windowBtn.classList.toggle("is-warm");
-        playStockingBellChime(clicks % 5, false);
-        if (noteEl) noteEl.textContent = windowJokes[(clicks - 1) % windowJokes.length];
-        const rect = windowBtn.getBoundingClientRect();
-        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, ["✦", "♥"]);
+      mugBtn.addEventListener("click", () => {
+        stirCount += 1;
+        mugBtn.classList.remove("is-stirred");
+        void mugBtn.offsetWidth;
+        mugBtn.classList.add("is-stirred");
+        playStockingBellChime(stirCount % 5, false);
+
+        if (heartsLayer) {
+          for (let i = 0; i < 4; i++) {
+            const h = document.createElement("span");
+            h.className = "cocoa-heart-dot";
+            h.textContent = i % 2 === 0 ? "♥" : "✦";
+            h.style.left = `${40 + Math.random() * 20}%`;
+            h.style.setProperty("--ex", `${Math.round((Math.random() - 0.5) * 34)}px`);
+            heartsLayer.appendChild(h);
+            setTimeout(() => h.remove(), 1200);
+          }
+        }
+        if (noteEl) {
+          noteEl.textContent = cocoaNotes[(stirCount - 1) % cocoaNotes.length];
+        }
+        const rect = mugBtn.getBoundingClientRect();
+        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, ["♥", "✦"]);
       });
     }
   }
