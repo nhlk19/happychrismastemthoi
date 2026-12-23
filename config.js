@@ -279,20 +279,24 @@ window.NOEL_CONFIG = {
     },
   ],
 
-  // GÓC CỦA ANH — Phần 1: Trang trí cây thông cho anh
+  // GÓC CỦA ANH — Tab 1: Trang trí cây thông texture thật (để em tự gắn đèn & phụ kiện)
   treeDecorateSection: {
     title: "Trang Trí Cây Thông Cho Anh",
     subtitle:
-      "Anh đã dựng sẵn thân cây và dây đèn. Em chọn phụ kiện bên cạnh để hoàn thiện cây thông cho anh.",
+      "Cây thông mộc đã dựng sẵn rồi. Em tự gắn dây đèn, quả châu và ngôi sao lên tán cây giúp anh nhé.",
     accessories: [
+      { id: "acc-light-warm", label: "Đèn vàng ấm", kind: "light", glow: "rgba(255, 224, 130, 0.9)" },
+      { id: "acc-light-multi", label: "Đèn sắc màu", kind: "light", glow: "rgba(255, 160, 185, 0.85)" },
+      { id: "acc-light-garland", label: "Dây đèn rủ", kind: "light", glow: "rgba(255, 214, 118, 0.88)" },
+      { id: "acc-star", label: "Ngôi sao đỉnh", kind: "light", glow: "rgba(255, 226, 138, 0.92)" },
       { id: "acc-bauble-red", label: "Châu nhung đỏ" },
       { id: "acc-bauble-gold", label: "Châu vàng đồng" },
       { id: "acc-bow", label: "Nơ nhung" },
       { id: "acc-bell", label: "Chuông đồng" },
       { id: "acc-candy", label: "Kẹo gậy" },
       { id: "acc-snowflake", label: "Bông tuyết" },
-      { id: "acc-star", label: "Sao vàng" },
       { id: "acc-heart", label: "Tim thủy tinh" },
+      { id: "acc-pinecone", label: "Quả thông" },
     ],
   },
 
@@ -355,19 +359,19 @@ window.NOEL_CONFIG = {
     ],
   },
 
-  // GÓC CỦA ANH — Phần 2: Lời chúc em muốn gửi anh
+  // GÓC CỦA ANH — Tab 2: Tấm thư em viết gửi anh
   replySection: {
-    title: "Lời Chúc Em Gửi Anh",
+    title: "Tấm Thư Em Gửi Anh",
     subtitle:
-      "Viết lại những điều em muốn chúc anh mùa Giáng Sinh năm nay. Mọi lời nhắn sẽ được lưu giữ lại tại đây.",
+      "Trang trí cây thông xong rồi thì viết cho anh vài dòng gửi gắm mùa Giáng Sinh năm nay nhé.",
     quickMoods: [
       "Giáng Sinh an lành",
       "Nhớ anh",
       "Ấm áp rồi",
       "Sớm gặp lại",
     ],
-    placeholder: "Viết lời chúc của em gửi đến anh...",
-    submitText: "Gửi lời chúc cho anh",
+    placeholder: "Viết những lời em muốn nhắn gửi cho anh vào đây...",
+    submitText: "Dán dấu sáp & Gửi thư",
     cloudEndpointUrl: "",
   },
 

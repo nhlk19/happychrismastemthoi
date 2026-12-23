@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Mali:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css?v=20261223h" />
+  <link rel="stylesheet" href="style.css?v=20261223i" />
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -150,8 +150,8 @@
 
         <!-- Điều hướng khi đang ở hồ sơ Anh -->
         <nav class="nf-nav-links" id="nav-links-anh" hidden aria-label="Điều hướng góc của Anh">
-          <a href="#anh-tree-section" class="nf-nav-link-btn is-active" data-anh-tab="tree">Trang trí cây thông</a>
-          <a href="#anh-reply-section" class="nf-nav-link-btn" data-anh-tab="reply">Lời chúc gửi anh</a>
+          <button type="button" class="nf-nav-link-btn is-active" data-anh-tab="tree">Trang trí cây thông</button>
+          <button type="button" class="nf-nav-link-btn" data-anh-tab="reply">Viết thư gửi anh</button>
           <button type="button" class="nf-nav-link-btn nf-nav-accent" data-switch-to="em">← Về phần của Em</button>
         </nav>
       </div>
@@ -509,22 +509,31 @@
     </div>
 
     <!-- ====================================================================
-         KHÔNG GIAN CỦA ANH: CHỈ CÓ TRANG TRÍ CÂY THÔNG & LỜI CHÚC EM GỬI ANH
+         KHÔNG GIAN CỦA ANH: 2 TAB RIÊNG (CÂY THÔNG TEXTURE THẬT -> TẤM THƯ)
          ==================================================================== -->
     <div id="view-anh" hidden>
       <section class="anh-hero-header">
         <div class="anh-hero-inner">
           <span class="anh-kicker">Góc Của Anh • Giáng Sinh 2026</span>
-          <h2 class="anh-hero-title">Cây Thông & Lời Chúc Từ Em</h2>
+          <h2 class="anh-hero-title">Cây Thông & Tấm Thư Từ Em</h2>
           <p class="anh-hero-desc">
-            Không gian này dành để em trang trí cây thông giúp anh và gửi lại những lời chúc cho mùa Noel năm nay.
+            Em hoàn thiện cây thông Giáng Sinh trước, rồi sang tab tấm thư để viết lại vài dòng gửi anh nhé.
           </p>
+
+          <div class="anh-tab-bar" role="tablist" aria-label="Chuyển mục trong góc của Anh">
+            <button type="button" class="anh-tab-pill is-active" data-anh-tab="tree" role="tab" aria-selected="true">
+              🎄 1. Trang trí cây thông
+            </button>
+            <button type="button" class="anh-tab-pill" data-anh-tab="reply" role="tab" aria-selected="false">
+              ✉️ 2. Tấm thư gửi anh
+            </button>
+          </div>
         </div>
       </section>
 
       <main class="anh-workspace">
-        <!-- Phần 1: Trang trí cây thông cho anh -->
-        <section class="anh-panel-card" id="anh-tree-section">
+        <!-- TAB 1: Trang trí cây thông texture thật (để đèn & phụ kiện cho em tự gắn) -->
+        <section class="anh-panel-card" id="anh-tree-section" role="tabpanel">
           <div class="scene-header-center">
             <h2 class="scene-title" id="decorate-title">Trang Trí Cây Thông Cho Anh</h2>
             <p class="scene-subtext" id="decorate-subtitle"></p>
@@ -533,113 +542,91 @@
           <div class="decorate-workspace">
             <div class="accessory-panel">
               <div class="panel-title-row">
-                <h3 class="panel-mini-title">Phụ kiện trang trí</h3>
+                <h3 class="panel-mini-title">Đèn & Phụ kiện</h3>
                 <span class="task-counter" id="decorate-counter">Đã gắn 0 món</span>
               </div>
               <p class="panel-mini-hint">
-                Chọn một món (hoặc kéo thả) rồi chạm lên tán cây để gắn. Chạm vào món đã treo để gỡ xuống.
+                Chọn đèn hoặc phụ kiện bên dưới (hoặc kéo thả) rồi chạm lên tán cây để tự trang trí. Chạm vào món đã treo để gỡ xuống.
               </p>
               <div class="accessory-tray" id="accessory-tray"></div>
               <div class="decorate-tools">
                 <button class="ghost-btn small-btn" id="undo-ornament-btn" type="button">Gỡ món vừa gắn</button>
-                <button class="ghost-btn small-btn" id="clear-ornament-btn" type="button">Làm lại</button>
+                <button class="ghost-btn small-btn" id="clear-ornament-btn" type="button">Làm lại từ đầu</button>
               </div>
               <p class="decorate-status-msg" id="decorate-status-msg" aria-live="polite">
-                Cây thông đã có sẵn đèn và ngôi sao. Em gắn thêm phụ kiện cho hoàn chỉnh giúp anh.
+                Cây thông đang để mộc chưa có đèn hay phụ kiện. Em gắn đèn và đồ trang trí lên nhé.
               </p>
             </div>
 
             <div class="decorate-tree-canvas-wrap">
               <div class="decorate-tree-canvas" id="decorate-tree-canvas">
-                <svg class="cozy-tree-svg" viewBox="0 0 340 395" role="img" aria-label="Cây thông Noel dành cho anh">
-                  <defs>
-                    <radialGradient id="decStarGlow" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stop-color="#FFE89E" stop-opacity="0.98" />
-                      <stop offset="100%" stop-color="#F6C453" stop-opacity="0" />
-                    </radialGradient>
-                    <linearGradient id="decPineTop" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#2B674F" />
-                      <stop offset="100%" stop-color="#173D2E" />
-                    </linearGradient>
-                    <linearGradient id="decPineMid" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#225541" />
-                      <stop offset="100%" stop-color="#123225" />
-                    </linearGradient>
-                    <radialGradient id="baubleRed" cx="35%" cy="30%" r="70%">
-                      <stop offset="0%" stop-color="#F47A88" />
-                      <stop offset="55%" stop-color="#A82034" />
-                      <stop offset="100%" stop-color="#5E0E1A" />
-                    </radialGradient>
-                    <radialGradient id="baubleGold" cx="35%" cy="30%" r="70%">
-                      <stop offset="0%" stop-color="#FFF2B8" />
-                      <stop offset="60%" stop-color="#D4A64A" />
-                      <stop offset="100%" stop-color="#8A6118" />
-                    </radialGradient>
-                  </defs>
-                  <ellipse cx="170" cy="364" rx="135" ry="16" fill="rgba(255, 245, 232, 0.14)" />
-                  <rect x="152" y="304" width="36" height="54" rx="6" fill="#5D3524" />
-                  <rect x="86" y="324" width="44" height="34" rx="5" fill="#9E2233" />
-                  <rect x="104" y="324" width="7" height="34" fill="#D4AF6A" />
-                  <rect x="86" y="337" width="44" height="6" fill="#D4AF6A" />
-                  <rect x="212" y="327" width="40" height="31" rx="5" fill="#1F513E" />
-                  <rect x="228" y="327" width="7" height="31" fill="#E8D8C3" />
-                  <rect x="212" y="339" width="40" height="5" fill="#E8D8C3" />
-                  <path d="M170 156 C124 210, 74 256, 44 308 Q170 334 296 308 C266 256, 216 210, 170 156 Z" fill="url(#decPineMid)" />
-                  <path d="M170 104 C136 150, 96 188, 70 232 Q170 256 270 232 C244 188, 204 150, 170 104 Z" fill="url(#decPineTop)" />
-                  <path d="M170 56 C144 92, 118 124, 98 158 Q170 178 242 158 C222 124, 196 92, 170 56 Z" fill="url(#decPineTop)" />
-                  <path d="M116 136 Q170 158 224 136" fill="none" stroke="#E5C072" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6" />
-                  <path d="M90 206 Q170 236 250 206" fill="none" stroke="#FFF0D4" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 7" />
-                  <path d="M68 278 Q170 310 272 278" fill="none" stroke="#E5C072" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6" />
-                  <circle cx="145" cy="128" r="8.5" fill="url(#baubleRed)" />
-                  <circle cx="204" cy="192" r="9.5" fill="url(#baubleGold)" />
-                  <circle cx="118" cy="264" r="9.5" fill="url(#baubleRed)" />
-                  <circle cx="185" cy="122" r="3.5" fill="#FFE89E" class="tree-twinkle t1" />
-                  <circle cx="132" cy="198" r="4" fill="#FFE89E" class="tree-twinkle t2" />
-                  <circle cx="222" cy="264" r="4" fill="#FFE89E" class="tree-twinkle t3" />
-                  <circle cx="170" cy="42" r="30" fill="url(#decStarGlow)" class="star-halo" />
-                  <path class="tree-star" d="M170 16 L176.5 33 L194 35 L181 47 L184 64 L170 55 L156 64 L159 47 L146 35 L163.5 33 Z" fill="url(#baubleGold)" />
-                </svg>
+                <canvas class="realistic-tree-canvas" id="realistic-tree-canvas" width="680" height="790" aria-label="Cây thông Noel texture lá kim thật"></canvas>
+                <div class="tree-lights-glow-layer" id="tree-lights-glow-layer" aria-hidden="true"></div>
                 <div class="placed-ornaments-layer" id="placed-ornaments-layer"></div>
               </div>
             </div>
           </div>
+
+          <div class="anh-step-cta">
+            <button class="velvet-btn" id="anh-next-letter-btn" type="button" data-anh-tab="reply">
+              Trang trí xong rồi → Sang viết thư gửi anh
+            </button>
+          </div>
         </section>
 
-        <!-- Phần 2: Lời chúc em muốn gửi anh -->
-        <section class="anh-panel-card" id="anh-reply-section">
+        <!-- TAB 2: Tấm thư trang trí cổ điển cho em viết gửi anh -->
+        <section class="anh-panel-card anh-letter-tab-panel" id="anh-reply-section" role="tabpanel" hidden>
           <div class="scene-header-center">
-            <h2 class="scene-title" id="reply-title">Lời Chúc Em Gửi Anh</h2>
+            <h2 class="scene-title" id="reply-title">Tấm Thư Em Gửi Anh</h2>
             <p class="scene-subtext" id="reply-subtitle"></p>
           </div>
 
-          <form class="reply-form" id="reply-form">
-            <div class="mood-chips" id="mood-chips"></div>
-            <textarea
-              id="reply-textarea"
-              class="reply-textarea"
-              rows="4"
-              placeholder="Viết lời chúc của em gửi đến anh..."
-              required
-            ></textarea>
-            <div class="reply-form-actions">
-              <button class="velvet-btn" id="reply-submit-btn" type="submit">Gửi lời chúc cho anh</button>
-              <button class="ghost-btn" id="copy-reply-btn" type="button" hidden>Sao chép lời chúc</button>
+          <div class="anh-stationery-envelope">
+            <div class="anh-letter-sheet" id="anh-letter-sheet">
+              <div class="anh-sheet-seal" aria-hidden="true">
+                <span>24 • 12</span>
+              </div>
+              <div class="anh-sheet-head">
+                <span class="anh-sheet-salutation">Gửi anh,</span>
+                <span class="anh-sheet-date">Giáng Sinh 2026</span>
+              </div>
+
+              <form class="reply-form" id="reply-form">
+                <div class="mood-chips-wrap">
+                  <span class="mood-chips-label">Chọn con dấu cảm xúc:</span>
+                  <div class="mood-chips" id="mood-chips"></div>
+                </div>
+                <div class="anh-ruled-paper">
+                  <textarea
+                    id="reply-textarea"
+                    class="reply-textarea anh-sheet-textarea"
+                    rows="6"
+                    placeholder="Viết những lời em muốn nhắn gửi cho anh vào đây..."
+                    required
+                  ></textarea>
+                </div>
+                <div class="anh-sheet-sign">Từ người anh thương ♡</div>
+                <div class="reply-form-actions">
+                  <button class="velvet-btn" id="reply-submit-btn" type="submit">Dán dấu sáp & Gửi thư</button>
+                  <button class="ghost-btn" id="copy-reply-btn" type="button" hidden>Sao chép lá thư</button>
+                </div>
+                <p class="reply-save-status" id="reply-save-status" aria-live="polite"></p>
+              </form>
             </div>
-            <p class="reply-save-status" id="reply-save-status" aria-live="polite"></p>
-          </form>
+          </div>
 
           <div class="saved-replies-box">
             <div class="saved-replies-head">
-              <h3>Lời chúc đã lưu tại đây</h3>
+              <h3>Hộp thư đã lưu</h3>
               <span class="sync-badge" id="sync-badge">Lưu trên trình duyệt</span>
             </div>
             <div class="saved-replies-list" id="saved-replies-list">
-              <p class="empty-replies-note">Chưa có lời chúc nào được gửi.</p>
+              <p class="empty-replies-note">Chưa có lá thư nào được gửi.</p>
             </div>
             <details class="cloud-sync-tip">
               <summary>Tùy chọn đồng bộ giữa điện thoại của em và máy của anh</summary>
               <p>
-                Mặc định lời chúc lưu tại trình duyệt đang mở. Nếu muốn em gửi từ điện thoại để anh mở máy mình đọc trực tiếp, anh có thể dán URL Firebase Realtime Database vào mục
+                Mặc định thư lưu tại trình duyệt đang mở. Nếu muốn em gửi từ điện thoại để anh mở máy mình đọc trực tiếp, anh có thể dán URL Firebase Realtime Database vào mục
                 <code>replySection.cloudEndpointUrl</code> trong file <code>config.js</code>.
               </p>
             </details>
@@ -653,7 +640,7 @@
               </div>
               <p class="hug-toast" id="hug-toast">Chạm để gửi hơi ấm từ xa.</p>
             </div>
-            <div class="coupon-ticket">
+            <div class="anh-keepsake-card">
               <span class="coupon-tag" id="coupon-tag">LỜI HẸN</span>
               <h4 class="coupon-title" id="coupon-title">Ngày Gặp Lại</h4>
               <p class="coupon-text" id="coupon-text"></p>
@@ -662,7 +649,8 @@
           </div>
 
           <div class="ep-footer-nav">
-            <button class="ghost-btn" type="button" data-switch-to="em">← Quay lại phần quà của Em</button>
+            <button class="ghost-btn" type="button" data-anh-tab="tree">← Quay lại chỉnh cây thông</button>
+            <button class="ghost-btn" type="button" data-switch-to="em">Về phần quà của Em</button>
           </div>
         </section>
       </main>
@@ -773,7 +761,7 @@
     </div>
   </div>
 
-  <script src="config.js?v=20261223h"></script>
-  <script src="script.js?v=20261223h"></script>
+  <script src="config.js?v=20261223i"></script>
+  <script src="script.js?v=20261223i"></script>
 </body>
 </html>

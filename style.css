@@ -2157,11 +2157,50 @@ a {
 }
 
 .anh-hero-header {
-  padding: 94px 20px 30px;
+  padding: 102px 20px 26px;
   text-align: center;
   background:
     linear-gradient(180deg, rgba(20, 20, 20, 0.55), var(--nf-black)),
     url("assets/noel/canva-velvet-card.jpg") center / cover;
+}
+
+.anh-tab-bar {
+  margin: 18px auto 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(20, 10, 12, 0.78);
+  border: 1px solid rgba(228, 189, 109, 0.35);
+}
+
+.anh-tab-pill {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(251, 244, 234, 0.78);
+  font-size: 0.84rem;
+  font-weight: 700;
+  transition: background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.anh-tab-pill.is-active {
+  background: linear-gradient(180deg, #9e2233, #71111f);
+  color: #fff8ee;
+  box-shadow: 0 0 0 1px rgba(243, 201, 105, 0.6), 0 8px 18px rgba(113, 17, 31, 0.45);
+}
+
+.anh-panel-card[hidden] {
+  display: none;
+}
+
+.anh-step-cta {
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
 }
 
 .anh-hero-inner {
@@ -2402,9 +2441,13 @@ a {
 .decorate-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .decorate-status-msg { margin: 12px 0 0; padding: 9px 12px; border-radius: 10px; background: rgba(25, 68, 51, 0.1); color: var(--pine); font-size: 0.8rem; font-weight: 600; }
 .decorate-tree-canvas-wrap { display: flex; justify-content: center; }
-.decorate-tree-canvas { position: relative; width: min(335px, 100%); border-radius: 18px; padding: 10px; background: linear-gradient(180deg, #1b0a0e 0%, #102920 100%); border: 1px solid rgba(212, 175, 106, 0.48); cursor: crosshair; user-select: none; }
-.placed-ornaments-layer { position: absolute; inset: 0; pointer-events: none; }
-.placed-ornament-item { position: absolute; transform: translate(-50%, -50%); width: 32px; height: 32px; background: transparent; border: none; padding: 0; appearance: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)); pointer-events: auto; cursor: pointer; animation: popInBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.decorate-tree-canvas { position: relative; width: min(355px, 100%); border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #16090c 0%, #0d2019 100%); border: 1.5px solid rgba(212, 175, 106, 0.55); box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.45), 0 16px 38px rgba(18, 6, 8, 0.38); cursor: crosshair; user-select: none; }
+.realistic-tree-canvas { width: 100%; height: auto; display: block; pointer-events: none; }
+.tree-lights-glow-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.tree-light-pool { position: absolute; width: 78px; height: 78px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, var(--pool-glow, rgba(255, 224, 130, 0.65)) 0%, transparent 70%); mix-blend-mode: screen; animation: twinkleStar 2.2s ease-in-out infinite; }
+.placed-ornaments-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.placed-ornament-item { position: absolute; transform: translate(-50%, -50%); width: 32px; height: 32px; background: transparent; border: none; padding: 0; appearance: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55)); pointer-events: auto; cursor: pointer; animation: popInBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.placed-ornament-item.is-light { width: 36px; height: 36px; filter: drop-shadow(0 0 12px rgba(255, 224, 128, 0.95)); animation: popInBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), twinkleStar 2s ease-in-out infinite 0.4s; }
 .placed-ornament-item svg { width: 100%; height: 100%; }
 
 /* Phong thư & 5 ảnh Phần Thiệp nhảy theo thứ tự */
@@ -2455,21 +2498,31 @@ a {
 .card-ring-photo.is-strip .card-ring-frame img { object-fit: contain; }
 .card-ring-cap { margin-top: 5px; text-align: center; font-family: var(--font-editorial); font-size: 0.84rem; font-weight: 700; color: var(--crimson); }
 
-/* Lưu bút trả lời */
-.reply-form { max-width: 640px; margin: 0 auto; display: grid; gap: 12px; }
+/* Tấm thư cổ điển cho em viết gửi anh */
+.anh-stationery-envelope { max-width: 680px; margin: 4px auto 0; padding: 12px; border-radius: 18px; background: linear-gradient(145deg, rgba(143, 29, 44, 0.12), rgba(212, 175, 106, 0.18)); border: 1px solid rgba(212, 175, 106, 0.48); }
+.anh-letter-sheet { position: relative; padding: 34px 22px 24px; border-radius: 14px; background: linear-gradient(180deg, rgba(255, 252, 245, 0.96), rgba(250, 242, 228, 0.98)), url("assets/noel/canva-ivory-stationery.jpg") center / cover; border: 1.5px solid rgba(212, 175, 106, 0.68); box-shadow: inset 0 0 0 5px rgba(255, 250, 240, 0.8), inset 0 0 0 6px rgba(143, 29, 44, 0.14), 0 18px 40px rgba(32, 10, 12, 0.18); }
+.anh-sheet-seal { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #c93347, #6d0e1b); border: 2px solid #f2d594; color: #fff7eb; font-family: var(--font-editorial); font-size: 0.72rem; font-weight: 800; display: grid; place-items: center; box-shadow: 0 8px 18px rgba(109, 14, 27, 0.42); }
+.anh-sheet-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dashed rgba(143, 29, 44, 0.22); }
+.anh-sheet-salutation { font-family: var(--font-script); font-size: 1.9rem; color: var(--crimson); line-height: 1.1; }
+.anh-sheet-date { font-family: var(--font-editorial); font-size: 0.84rem; font-weight: 700; letter-spacing: 0.06em; color: var(--pine); }
+.reply-form { max-width: 100%; margin: 0 auto; display: grid; gap: 14px; }
+.mood-chips-wrap { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.mood-chips-label { font-size: 0.76rem; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.03em; }
 .mood-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.mood-chip { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(143, 29, 44, 0.25); background: rgba(255, 252, 247, 0.9); color: var(--ink); font-size: 0.82rem; font-weight: 600; }
-.mood-chip.is-selected { background: var(--crimson); color: var(--ivory); border-color: var(--crimson); }
-.reply-textarea { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(143, 29, 44, 0.26); background: rgba(255, 252, 247, 0.95); color: var(--ink); font-family: var(--font-letter); font-size: 0.95rem; line-height: 1.6; resize: vertical; }
+.mood-chip { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(143, 29, 44, 0.28); background: rgba(255, 252, 247, 0.92); color: var(--ink); font-size: 0.8rem; font-weight: 700; transition: background 0.2s ease, color 0.2s ease; }
+.mood-chip.is-selected { background: var(--crimson); color: var(--ivory); border-color: var(--crimson); box-shadow: 0 4px 12px rgba(143, 29, 44, 0.28); }
+.anh-ruled-paper { position: relative; border-radius: 10px; background: repeating-linear-gradient(180deg, transparent 0 33px, rgba(143, 29, 44, 0.12) 33px 34px), rgba(255, 253, 249, 0.9); border: 1px solid rgba(212, 175, 106, 0.55); padding: 6px 14px; }
+.reply-textarea.anh-sheet-textarea { width: 100%; border: none; background: transparent; padding: 2px 2px 6px; color: var(--ink); font-family: var(--font-letter); font-size: 0.98rem; line-height: 34px; resize: vertical; outline: none; }
+.anh-sheet-sign { text-align: right; font-family: var(--font-script); font-size: 1.4rem; color: var(--crimson); padding-right: 6px; }
 .reply-form-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .reply-save-status { margin: 0; min-height: 20px; text-align: center; font-size: 0.84rem; font-weight: 700; color: var(--pine); }
-.saved-replies-box { max-width: 640px; margin: 20px auto 0; padding: 16px; border-radius: 14px; background: rgba(255, 252, 247, 0.9); border: 1px solid rgba(25, 68, 51, 0.22); }
+.saved-replies-box { max-width: 680px; margin: 20px auto 0; padding: 16px; border-radius: 14px; background: rgba(255, 252, 247, 0.9); border: 1px solid rgba(25, 68, 51, 0.22); }
 .saved-replies-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
 .saved-replies-head h3 { margin: 0; font-family: var(--font-editorial); font-size: 1.15rem; color: var(--crimson); }
 .sync-badge { padding: 3px 10px; border-radius: 999px; background: rgba(25, 68, 51, 0.1); color: var(--pine); font-size: 0.7rem; font-weight: 700; }
 .saved-replies-list { display: grid; gap: 10px; }
 .empty-replies-note { margin: 0; font-size: 0.84rem; color: var(--ink-muted); text-align: center; padding: 8px 0; }
-.saved-reply-item { padding: 12px 14px; border-radius: 10px; background: var(--ivory); border-left: 3px solid var(--crimson); }
+.saved-reply-item { padding: 12px 14px; border-radius: 10px; background: var(--ivory); border-left: 3px solid var(--crimson); box-shadow: 0 4px 12px rgba(28, 10, 12, 0.08); }
 .saved-reply-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 0.72rem; font-weight: 700; color: var(--crimson); margin-bottom: 4px; }
 .saved-reply-text { margin: 0; font-family: var(--font-letter); font-size: 0.92rem; line-height: 1.5; color: var(--ink); white-space: pre-wrap; }
 .cloud-sync-tip { margin-top: 10px; font-size: 0.76rem; color: var(--ink-muted); }
@@ -2479,7 +2532,7 @@ a {
 .hug-mini-box { padding: 16px; border-radius: 14px; background: rgba(143, 29, 44, 0.08); text-align: center; }
 .hug-counter-row { margin-top: 8px; font-weight: 700; font-size: 0.86rem; color: var(--crimson); }
 .hug-toast { margin: 6px 0 0; font-size: 0.84rem; font-weight: 600; color: var(--pine); }
-.coupon-ticket { padding: 16px 18px; border-radius: 14px; border: 1px dashed rgba(143, 29, 44, 0.36); background: rgba(255, 252, 247, 0.9); text-align: center; }
+.anh-keepsake-card { padding: 16px 18px; border-radius: 14px; border: 1px dashed rgba(143, 29, 44, 0.36); background: rgba(255, 252, 247, 0.9); text-align: center; }
 .coupon-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--crimson); color: var(--ivory); font-size: 0.68rem; font-weight: 700; }
 .coupon-title { margin: 8px 0 5px; font-family: var(--font-editorial); font-size: 1.38rem; color: var(--crimson); }
 .coupon-text { margin: 0 0 8px; font-size: 0.84rem; line-height: 1.48; color: var(--ink-muted); }
@@ -2592,6 +2645,7 @@ a {
   .fireplace-room-card { padding: 32px 36px; }
   .falling-photo-item { width: 92px; }
   .anh-panel-card { padding: 30px 36px 34px; }
+  .anh-hero-header { padding-top: 112px; }
 
   .nf-billboard-preview {
     display: block;

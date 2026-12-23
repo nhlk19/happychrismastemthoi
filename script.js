@@ -158,6 +158,28 @@
           <path d="M24 34 L24 14 C24 8, 14 8, 14 14" fill="none" stroke="#FFF7EE" stroke-width="5.5" stroke-linecap="round"/>
           <path d="M24 34 L24 14 C24 8, 14 8, 14 14" fill="none" stroke="#B32436" stroke-width="5.5" stroke-dasharray="4 5" stroke-linecap="round"/>
         </svg>`,
+      "acc-light-warm": `
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="17" y="5" width="6" height="6" rx="1.5" fill="#7D5D3B"/>
+          <circle cx="20" cy="21" r="14" fill="rgba(255, 224, 128, 0.28)"/>
+          <path d="M20 11 C15 11, 13 15, 13 20 C13 25, 16 29, 20 29 C24 29, 27 25, 27 20 C27 15, 25 11, 20 11 Z" fill="#FFE68C" stroke="#FFF9E0" stroke-width="1.2"/>
+          <circle cx="20" cy="20" r="3.5" fill="#FFFDF4"/>
+        </svg>`,
+      "acc-light-multi": `
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M5 14 Q20 24 35 14" fill="none" stroke="#6E8B74" stroke-width="1.8"/>
+          <circle cx="10" cy="18" r="4.5" fill="#FF5D73"/>
+          <circle cx="20" cy="21" r="4.8" fill="#FFD166"/>
+          <circle cx="30" cy="18" r="4.5" fill="#6FE3B0"/>
+        </svg>`,
+      "acc-light-garland": `
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M4 16 Q20 30 36 16" fill="none" stroke="#F4D37A" stroke-width="2" stroke-dasharray="2 3"/>
+          <circle cx="9" cy="20" r="2.6" fill="#FFF6C9"/>
+          <circle cx="16" cy="23" r="3" fill="#FFE082"/>
+          <circle cx="24" cy="23" r="3" fill="#FFE082"/>
+          <circle cx="31" cy="20" r="2.6" fill="#FFF6C9"/>
+        </svg>`,
       "acc-snowflake": `
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <g stroke="#FFF8EB" stroke-width="2" stroke-linecap="round">
@@ -174,6 +196,11 @@
       "acc-heart": `
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <path d="M20 33 C11 26, 6 20, 6 14 C6 9.5, 9.8 6.5, 14 6.5 C17 6.5, 19 8.2, 20 10.5 C21 8.2, 23 6.5, 26 6.5 C30.2 6.5, 34 9.5, 34 14 C34 20, 29 26, 20 33 Z" fill="#B32436" stroke="#F2D594" stroke-width="1.2"/>
+        </svg>`,
+      "acc-pinecone": `
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <ellipse cx="20" cy="22" rx="9" ry="12" fill="#6F4329" stroke="#D9B796" stroke-width="1"/>
+          <path d="M13 17 Q20 21 27 17 M12 22 Q20 26 28 22 M14 27 Q20 31 26 27" fill="none" stroke="#E8C9A7" stroke-width="1.4" stroke-linecap="round"/>
         </svg>`,
     };
     return map[id] || map["acc-star"];
@@ -1079,6 +1106,25 @@
     const fireplaceBackBtn = $("fireplace-back-btn");
     const logoBtn = $("nf-logo-btn");
 
+    const viewAnhTree = $("anh-tree-section");
+    const viewAnhReply = $("anh-reply-section");
+
+    function switchAnhTab(tabKey) {
+      const showReply = tabKey === "reply";
+      if (viewAnhTree) viewAnhTree.hidden = showReply;
+      if (viewAnhReply) viewAnhReply.hidden = !showReply;
+
+      document.querySelectorAll("[data-anh-tab]").forEach((btn) => {
+        const isCurrent = btn.getAttribute("data-anh-tab") === (showReply ? "reply" : "tree");
+        if (btn.classList.contains("nf-nav-link-btn") || btn.classList.contains("anh-tab-pill")) {
+          btn.classList.toggle("is-active", isCurrent);
+        }
+        if (btn.hasAttribute("aria-selected")) {
+          btn.setAttribute("aria-selected", isCurrent ? "true" : "false");
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     const emSubpages = {
       fireplace: viewFireplace,
       advent: viewAdvent,
@@ -1160,7 +1206,11 @@
       if (viewAnh) viewAnh.hidden = !isAnh;
       if (navEm) navEm.hidden = isAnh;
       if (navAnh) navAnh.hidden = !isAnh;
-      if (!isAnh) setActiveEmTab("home");
+      if (isAnh) {
+        switchAnhTab("tree");
+      } else {
+        setActiveEmTab("home");
+      }
       if (ambientOrbit) ambientOrbit.style.display = isAnh ? "none" : "";
 
       if (prof.id === "em") {
@@ -1231,6 +1281,11 @@
         backToEmHome();
         return;
       }
+      const anhTabTrigger = e.target.closest("[data-anh-tab]");
+      if (anhTabTrigger) {
+        switchAnhTab(anhTabTrigger.getAttribute("data-anh-tab"));
+        return;
+      }
       const episodeTrigger = e.target.closest("[data-open-episode]");
       if (episodeTrigger) {
         const ep = episodeTrigger.getAttribute("data-open-episode");
@@ -1242,16 +1297,6 @@
 
     if (fireplaceBackBtn) {
       fireplaceBackBtn.addEventListener("click", backToEmHome);
-    }
-
-    if (navAnh) {
-      navAnh.addEventListener("click", (e) => {
-        const anhTab = e.target.closest("[data-anh-tab]");
-        if (!anhTab) return;
-        navAnh.querySelectorAll("[data-anh-tab]").forEach((el) => {
-          el.classList.toggle("is-active", el === anhTab);
-        });
-      });
     }
 
     if (logoBtn) {
@@ -1987,11 +2032,168 @@
   }
 
   // =========================================================================
-  // 10. TRANG TRÍ CÂY THÔNG & LỜI CHÚC EM GỬI ANH (KHÔNG GIAN ANH)
+  // 10. TRANG TRÍ CÂY THÔNG TEXTURE THẬT & LỜI CHÚC EM GỬI ANH (KHÔNG GIAN ANH)
   // =========================================================================
+  function renderRealisticBareTree(canvas) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // Seed cố định để tán lá kim hiển thị đồng đều, tự nhiên mỗi lần tải
+    let seed = 24122026;
+    function rand() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Nền đêm ấm nhẹ phía sau tán thông
+    const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.44, 30, w * 0.5, h * 0.52, w * 0.72);
+    bgGrad.addColorStop(0, "rgba(38, 88, 66, 0.34)");
+    bgGrad.addColorStop(0.55, "rgba(18, 36, 29, 0.52)");
+    bgGrad.addColorStop(1, "rgba(15, 8, 10, 0.96)");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Vầng sáng nền đất
+    const floorGrad = ctx.createRadialGradient(w * 0.5, h * 0.89, 10, w * 0.5, h * 0.89, 250);
+    floorGrad.addColorStop(0, "rgba(243, 212, 162, 0.2)");
+    floorGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = floorGrad;
+    ctx.beginPath();
+    ctx.ellipse(w * 0.5, h * 0.89, 240, 40, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Thân gỗ có vân vỏ cây + chậu đế gỗ mộc
+    const trunkGrad = ctx.createLinearGradient(w * 0.45, 0, w * 0.55, 0);
+    trunkGrad.addColorStop(0, "#3b1f14");
+    trunkGrad.addColorStop(0.45, "#673a25");
+    trunkGrad.addColorStop(1, "#2e160d");
+    ctx.fillStyle = trunkGrad;
+    ctx.fillRect(w * 0.46, h * 0.75, w * 0.08, h * 0.14);
+
+    ctx.strokeStyle = "rgba(30, 14, 8, 0.55)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) {
+      const bx = w * 0.465 + rand() * w * 0.068;
+      ctx.beginPath();
+      ctx.moveTo(bx, h * 0.755);
+      ctx.lineTo(bx + (rand() - 0.5) * 4, h * 0.88);
+      ctx.stroke();
+    }
+
+    // Chân đế chậu gỗ ấm
+    const potGrad = ctx.createLinearGradient(0, h * 0.85, 0, h * 0.92);
+    potGrad.addColorStop(0, "#6d3b27");
+    potGrad.addColorStop(1, "#3b1c11");
+    ctx.fillStyle = potGrad;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.41, h * 0.855);
+    ctx.lineTo(w * 0.59, h * 0.855);
+    ctx.lineTo(w * 0.565, h * 0.915);
+    ctx.lineTo(w * 0.435, h * 0.915);
+    ctx.closePath();
+    ctx.fill();
+
+    // Hai hộp quà nhỏ dưới gốc cây
+    function drawGift(gx, gy, gw, gh, boxCol, ribCol) {
+      ctx.fillStyle = boxCol;
+      ctx.fillRect(gx, gy, gw, gh);
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.fillRect(gx + gw * 0.65, gy, gw * 0.35, gh);
+      ctx.fillStyle = ribCol;
+      ctx.fillRect(gx + gw * 0.42, gy, gw * 0.16, gh);
+      ctx.fillRect(gx, gy + gh * 0.38, gw, gh * 0.16);
+    }
+    drawGift(w * 0.25, h * 0.835, 76, 62, "#8f1d2c", "#e4bd6d");
+    drawGift(w * 0.635, h * 0.845, 68, 54, "#1b4d39", "#f4e5d2");
+
+    // Vẽ từng cành thông với hàng nghìn lá kim xếp tầng dày đặc tạo texture thật
+    function drawNeedleCluster(x, y, dirAngle, len, color, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(dirAngle) * len, y + Math.sin(dirAngle) * len);
+      ctx.stroke();
+    }
+
+    function drawBough(x0, y0, x1, y1, fullness) {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      const baseAngle = Math.atan2(dy, dx);
+      const steps = Math.max(12, Math.floor(Math.hypot(dx, dy) / 7));
+
+      // Cành gỗ sẫm phía trong
+      ctx.strokeStyle = "#192d1f";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo((x0 + x1) * 0.5, (y0 + y1) * 0.5 + 10, x1, y1);
+      ctx.stroke();
+
+      const darkTones = ["#0a2419", "#0f3223", "#143d2c"];
+      const midTones = ["#1a5039", "#1f5b42", "#26694c"];
+      const tipTones = ["#2f7858", "#3a8764", "#4f9b78"];
+
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const bx = x0 + dx * t;
+        const by = y0 + dy * t + Math.sin(t * Math.PI) * 8;
+        const needleCount = Math.round((8 + fullness * 5) * (0.65 + (1 - t * 0.35)));
+
+        for (let n = 0; n < needleCount; n++) {
+          const side = n % 2 === 0 ? 1 : -1;
+          const spread = (0.35 + rand() * 0.85) * side;
+          const angle = baseAngle + spread;
+          const len = (13 + rand() * 17) * (1 - t * 0.25);
+
+          const layerPick = rand();
+          let color;
+          if (layerPick < 0.42) color = darkTones[Math.floor(rand() * darkTones.length)];
+          else if (layerPick < 0.82) color = midTones[Math.floor(rand() * midTones.length)];
+          else color = tipTones[Math.floor(rand() * tipTones.length)];
+
+          drawNeedleCluster(bx + (rand() - 0.5) * 4, by + (rand() - 0.5) * 4, angle, len, color, 1.3 + rand() * 1.1);
+        }
+      }
+    }
+
+    // 15 tầng cành từ dưới lên đỉnh ngọn cây (cây thông mộc, chưa gắn đèn hay phụ kiện)
+    const tiers = 15;
+    const topY = h * 0.1;
+    const bottomY = h * 0.785;
+
+    for (let i = 0; i < tiers; i++) {
+      const progress = i / (tiers - 1); // 0 = đáy rộng -> 1 = ngọn
+      const cy = bottomY - progress * (bottomY - topY);
+      const halfSpan = (1 - progress * 0.86) * (w * 0.41) + 18;
+      const boughDrop = 34 * (1 - progress * 0.55);
+
+      // Cành chính trái & phải
+      drawBough(w * 0.5, cy - 8, w * 0.5 - halfSpan, cy + boughDrop, 1.1 - progress * 0.4);
+      drawBough(w * 0.5, cy - 8, w * 0.5 + halfSpan, cy + boughDrop, 1.1 - progress * 0.4);
+
+      // Các nhánh phụ xòe giữa tán tạo độ rậm tự nhiên
+      if (halfSpan > 56) {
+        drawBough(w * 0.5, cy + 4, w * 0.5 - halfSpan * 0.56, cy + boughDrop * 1.08, 0.95);
+        drawBough(w * 0.5, cy + 4, w * 0.5 + halfSpan * 0.56, cy + boughDrop * 1.08, 0.95);
+      }
+      drawBough(w * 0.5, cy, w * 0.5 + (rand() - 0.5) * 26, cy + boughDrop * 0.85, 0.85);
+    }
+
+    // Chùm lá kim thẳng đứng trên đỉnh ngọn
+    drawBough(w * 0.5, topY + 18, w * 0.5, topY - 26, 0.8);
+  }
+
   function initTreeDecorator(sparkle) {
     const tray = $("accessory-tray");
-    const treeCanvas = $("decorate-tree-canvas");
+    const treeCanvasWrap = $("decorate-tree-canvas");
+    const treeArtCanvas = $("realistic-tree-canvas");
+    const lightsGlowLayer = $("tree-lights-glow-layer");
     const placedLayer = $("placed-ornaments-layer");
     const counterEl = $("decorate-counter");
     const statusMsg = $("decorate-status-msg");
@@ -1999,8 +2201,10 @@
     const clearBtn = $("clear-ornament-btn");
 
     const accessories = CONFIG.treeDecorateSection?.accessories || [];
-    const TREE_STORAGE_KEY = "noel_shared_tree_v2";
-    if (!tray || !treeCanvas || !placedLayer) return;
+    const TREE_STORAGE_KEY = "noel_shared_tree_v3";
+    if (!tray || !treeCanvasWrap || !placedLayer) return;
+
+    renderRealisticBareTree(treeArtCanvas);
 
     let selectedAcc = accessories[0] || null;
     let placedItems = [];
@@ -2017,10 +2221,25 @@
 
     function renderPlaced() {
       placedLayer.innerHTML = "";
+      if (lightsGlowLayer) lightsGlowLayer.innerHTML = "";
+
       placedItems.forEach((p, idx) => {
+        const meta = accessories.find((a) => a.id === p.id);
+        const isLight = meta?.kind === "light";
+
+        if (isLight && lightsGlowLayer) {
+          const pool = document.createElement("span");
+          pool.className = "tree-light-pool";
+          pool.style.left = `${p.x}%`;
+          pool.style.top = `${p.y}%`;
+          pool.style.setProperty("--pool-glow", meta.glow || "rgba(255, 224, 130, 0.72)");
+          pool.style.animationDelay = `${((idx * 0.25) % 1.8).toFixed(2)}s`;
+          lightsGlowLayer.appendChild(pool);
+        }
+
         const el = document.createElement("button");
         el.type = "button";
-        el.className = "placed-ornament-item";
+        el.className = `placed-ornament-item${isLight ? " is-light" : ""}`;
         el.style.left = `${p.x}%`;
         el.style.top = `${p.y}%`;
         el.innerHTML = getOrnamentSvg(p.id);
@@ -2038,14 +2257,15 @@
 
     function placeAt(clientX, clientY, acc) {
       if (!acc) return;
-      const rect = treeCanvas.getBoundingClientRect();
-      const xPct = Math.max(12, Math.min(88, ((clientX - rect.left) / rect.width) * 100));
-      const yPct = Math.max(10, Math.min(88, ((clientY - rect.top) / rect.height) * 100));
+      const rect = treeCanvasWrap.getBoundingClientRect();
+      const xPct = Math.max(10, Math.min(90, ((clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(5, Math.min(88, ((clientY - rect.top) / rect.height) * 100));
       placedItems.push({ id: acc.id, label: acc.label, x: Number(xPct.toFixed(1)), y: Number(yPct.toFixed(1)) });
       savePlaced();
       renderPlaced();
-      sparkle.burst(clientX, clientY, 12, ["✦", "♥"]);
-      if (statusMsg) statusMsg.textContent = `Đã treo "${acc.label}" lên cây thông.`;
+      playStockingBellChime(placedItems.length % 5, false);
+      sparkle.burst(clientX, clientY, 12, acc.kind === "light" ? ["✦", "★"] : ["✦", "♥"]);
+      if (statusMsg) statusMsg.textContent = `Đã gắn "${acc.label}" lên cây thông.`;
     }
 
     tray.innerHTML = "";
@@ -2068,12 +2288,12 @@
       tray.appendChild(btn);
     });
 
-    treeCanvas.addEventListener("click", (e) => {
+    treeCanvasWrap.addEventListener("click", (e) => {
       if (e.target.closest(".placed-ornament-item")) return;
       placeAt(e.clientX, e.clientY, selectedAcc);
     });
-    treeCanvas.addEventListener("dragover", (e) => e.preventDefault());
-    treeCanvas.addEventListener("drop", (e) => {
+    treeCanvasWrap.addEventListener("dragover", (e) => e.preventDefault());
+    treeCanvasWrap.addEventListener("drop", (e) => {
       e.preventDefault();
       placeAt(e.clientX, e.clientY, selectedAcc);
     });
@@ -2092,6 +2312,7 @@
         placedItems = [];
         savePlaced();
         renderPlaced();
+        if (statusMsg) statusMsg.textContent = "Đã gỡ hết đồ, cây thông mộc sẵn sàng để em gắn lại.";
       });
     }
 
