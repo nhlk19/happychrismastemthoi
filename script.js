@@ -2406,6 +2406,7 @@
       requestAnimationFrame(tick);
     }
 
+    let shakeTimer = null;
     function triggerShake(sourceEl) {
       shakes += 1;
       swirlingBoost = 7.4;
@@ -2413,6 +2414,8 @@
         globeBtn.classList.remove("is-shaking");
         void globeBtn.offsetWidth;
         globeBtn.classList.add("is-shaking");
+        clearTimeout(shakeTimer);
+        shakeTimer = setTimeout(() => globeBtn.classList.remove("is-shaking"), 920);
       }
       if (countEl) countEl.textContent = `${shakes} lần lắc`;
       if (noteEl && notes.length > 0) {
