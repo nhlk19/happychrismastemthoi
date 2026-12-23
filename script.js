@@ -2427,8 +2427,7 @@
   function initCozyNightCorner(sparkle) {
     const bulbsRow = $("night-bulbs-row");
     const allBtn = $("night-lights-all-btn");
-    const mugBtn = $("cocoa-mug-btn");
-    const heartsLayer = $("cocoa-hearts-layer");
+    const windowBtn = $("night-window-btn");
     const noteEl = $("night-chill-note");
     const bulbItems = CONFIG.nightBulbNotes || [];
 
@@ -2469,42 +2468,28 @@
           allBtn.textContent = !everyOn ? "Đang sáng hết ✨" : "Bật hết đèn";
           if (!everyOn) {
             playStockingBellChime(4, true);
-            if (noteEl) noteEl.textContent = "Dây đèn Noel đã bật sáng ấm hết góc nhỏ đêm nay rồi.";
+            if (noteEl) noteEl.textContent = "Bật sáng trưng hết dây đèn rồi đấy, ngủ ngon nha bé ơi.";
           } else if (noteEl) {
-            noteEl.textContent = "Đã dịu bớt ánh đèn cho em dễ chợp mắt nhé.";
+            noteEl.textContent = "Tắt bớt đèn cho em dễ ngủ nhé.";
           }
         });
       }
     }
 
-    if (mugBtn) {
-      let stirCount = 0;
-      mugBtn.addEventListener("click", () => {
-        stirCount += 1;
-        mugBtn.classList.remove("is-stirred");
-        void mugBtn.offsetWidth;
-        mugBtn.classList.add("is-stirred");
-        playStockingBellChime(stirCount % 5, false);
-
-        if (heartsLayer) {
-          for (let i = 0; i < 4; i++) {
-            const h = document.createElement("span");
-            h.className = "cocoa-heart-dot";
-            h.textContent = i % 2 === 0 ? "♥" : "✦";
-            h.style.left = `${40 + Math.random() * 20}%`;
-            h.style.setProperty("--ex", `${Math.round((Math.random() - 0.5) * 34)}px`);
-            heartsLayer.appendChild(h);
-            setTimeout(() => h.remove(), 1200);
-          }
-        }
-        if (noteEl) {
-          noteEl.textContent =
-            stirCount % 2 === 1
-              ? "Tách cacao đã được khuấy ấm — uống từng ngụm nhỏ cho ấm bụng nhé."
-              : "Thêm chút vị ngọt mùa đông gửi cho em từ xa.";
-        }
-        const rect = mugBtn.getBoundingClientRect();
-        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, ["♥", "✦"]);
+    if (windowBtn) {
+      let clicks = 0;
+      const windowJokes = [
+        "Kéo rèm kín vào kẻo gió lùa lại rét run bây giờ!",
+        "Ngoài kia tuyết rơi mặc kệ, trong chăn cứ phải ấm trước đã.",
+        "Nách đỡ lạnh chưa, chưn có bị cóng không đấy hả em :)))",
+      ];
+      windowBtn.addEventListener("click", () => {
+        clicks += 1;
+        windowBtn.classList.toggle("is-warm");
+        playStockingBellChime(clicks % 5, false);
+        if (noteEl) noteEl.textContent = windowJokes[(clicks - 1) % windowJokes.length];
+        const rect = windowBtn.getBoundingClientRect();
+        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, ["✦", "♥"]);
       });
     }
   }

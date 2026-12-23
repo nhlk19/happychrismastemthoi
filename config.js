@@ -386,7 +386,7 @@ window.NOEL_CONFIG = {
     couponFooter: "Luôn giữ lời với em.",
   },
 
-  // GÓC DƯỚI TRANG CHỦ EM: 1) Phiếu hẹn bù, 2) Quả cầu tuyết, 4) Tách cacao & đèn dây
+  // GÓC DƯỚI TRANG CHỦ EM: 1) Phiếu hẹn bù, 2) Quả cầu tuyết, 4) Dây đèn ngủ Noel
   dateCoupons: [
     {
       code: "VÉ 01",
@@ -396,14 +396,14 @@ window.NOEL_CONFIG = {
     },
     {
       code: "VÉ 02",
-      title: "Dạo Đêm & Photobooth",
-      desc: "Một vòng dạo gió tối và chụp bù thật nhiều tấm photobooth mới.",
+      title: "Đi Chụp Photobooth",
+      desc: "Chụp bù thật nhiều tấm photobooth mới thật xinh cùng anh.",
       validity: "DÙNG 1 BUỔI CHƠI",
     },
     {
       code: "VÉ 03",
-      title: "Cốc Nước Em Thèm",
-      desc: "Bất kỳ lúc nào em thèm trà sữa hay cacao nóng, anh đặt gửi em ngay.",
+      title: "Trà Sữa Em Thèm",
+      desc: "Bất kỳ lúc nào em thèm trà sữa hay đồ ngọt, anh đặt gửi em ngay.",
       validity: "BẤT KỲ LÚC NÀO",
     },
     {
@@ -415,19 +415,20 @@ window.NOEL_CONFIG = {
   ],
 
   snowglobeNotes: [
-    "Ở xa thế này, điều anh mong nhất vẫn là tối nào em cũng ngủ thật ngon.",
-    "Mỗi lần nhìn lại ảnh em cười là thấy mùa đông bớt lạnh đi nhiều.",
-    "Noel năm nay gửi tạm góc nhỏ này, năm sau nhất định đi chơi cùng nhau.",
-    "Cảm ơn em vì vẫn luôn kiên nhẫn với tính cách đôi lúc hơi cộc của anh.",
-    "Mệt thì cứ dựa vào anh một chút, không cần lúc nào cũng tự gồng đâu.",
-    "Chờ ngày gặp lại để anh bù cho em hết những buổi hẹn mình bỏ lỡ.",
+    "Nách em đỡ lạnh chưa :)))",
+    "Cái đầu ơi chưn em lém rồi đây này!",
+    "Đi tất zô chưa đấy hay lại cãi anh nữa?",
+    "Lắc mạnh thế rơi hết tuyết vào mặt anh bây giờ ơ kìa.",
+    "Ở xa không véo má được nên tạm lắc quả cầu đỡ ghiền zậy.",
+    "Trời lạnh vãi ra mà cứ thích mặc phong phanh, nhờn gien đi!",
+    "Thôi ngoan đi ngủ sớm đi, mai anh mua đồ ngon bù cho.",
   ],
 
   nightBulbNotes: [
-    { color: "#F6C85F", label: "Bóng 1: Uống một ngụm nước ấm rồi hẵng đi ngủ nhé." },
-    { color: "#E05263", label: "Bóng 2: Đắp chăn kín chân, trời đêm nay lạnh lắm đấy." },
-    { color: "#4CAF80", label: "Bóng 3: Đừng thức khuya bấm điện thoại quá, hại mắt lắm." },
-    { color: "#FF9FB2", label: "Bóng 4: Có gì ấm ức hay mệt mỏi cứ nhắn kể anh nghe." },
-    { color: "#FFF2C6", label: "Bóng 5: Chúc em một đêm Giáng Sinh thật bình yên và ngủ sâu." },
+    { color: "#F6C85F", label: "Bóng 1: Uống ngụm nước ấm đi không khô họng bây giờ." },
+    { color: "#E05263", label: "Bóng 2: Đắp chăn kín chân vào, thò chân ra ma kéo đấy :)))" },
+    { color: "#4CAF80", label: "Bóng 3: Cất điện thoại đi ngủ sớm đi, thức khuya mắt như gấu trúc giờ." },
+    { color: "#FF9FB2", label: "Bóng 4: Có ai trêu hay làm em mệt thì mách anh xử lý hết." },
+    { color: "#FFF2C6", label: "Bóng 5: Chúc bé ngủ ngon, mơ thấy anh nhiều vào nhé!" },
   ],
 };

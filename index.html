@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Mali:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css?v=20261223b" />
+  <link rel="stylesheet" href="style.css?v=20261223c" />
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -236,7 +236,7 @@
               <div class="cozy-widget-head">
                 <div>
                   <h3>Quả Cầu Tuyết Đêm Đông</h3>
-                  <p class="cozy-widget-sub">Chạm để lắc quả cầu tuyết và xem lời nhắn bên trong.</p>
+                  <p class="cozy-widget-sub">Chạm để lắc quả cầu xem anh trêu gì bên trong.</p>
                 </div>
                 <span class="cozy-mini-pill" id="snowglobe-count">0 lần lắc</span>
               </div>
@@ -274,16 +274,16 @@
                 <button class="cozy-gold-btn" id="snowglobe-shake-btn" type="button">✨ Lắc quả cầu tuyết</button>
               </div>
               <p class="cozy-note-box" id="snowglobe-note" aria-live="polite">
-                Bấm vào quả cầu để tuyết rơi lên và xem một điều anh muốn nhắn với em.
+                Bấm lắc quả cầu thử xem hôm nay anh nói gì với em nào.
               </p>
             </article>
 
-            <!-- Góc Chill Cuối Đêm: Tách cacao nóng & Dây đèn Noel -->
+            <!-- Góc Chill Cuối Đêm: Dây đèn Noel & Cửa sổ tuyết đêm -->
             <article class="cozy-widget-card night-chill-card" id="night-chill-card">
               <div class="cozy-widget-head">
                 <div>
                   <h3>Góc Chill Cuối Đêm</h3>
-                  <p class="cozy-widget-sub">Khuấy ấm tách cacao hoặc chạm từng bóng đèn trước khi ngủ.</p>
+                  <p class="cozy-widget-sub">Bật từng bóng đèn hoặc chạm cửa sổ đêm trước khi ngủ.</p>
                 </div>
                 <button class="cozy-outline-btn" id="night-lights-all-btn" type="button">Bật hết đèn</button>
               </div>
@@ -295,31 +295,28 @@
                 <div class="night-bulbs-row" id="night-bulbs-row"></div>
               </div>
 
-              <div class="cocoa-stage">
-                <div class="cocoa-hearts-layer" id="cocoa-hearts-layer" aria-hidden="true"></div>
-                <button class="cocoa-mug-btn" id="cocoa-mug-btn" type="button" aria-label="Khuấy tách cacao nóng">
-                  <div class="cocoa-steam" aria-hidden="true">
-                    <span></span><span></span><span></span>
-                  </div>
-                  <svg class="cocoa-svg" viewBox="0 0 180 140" aria-hidden="true">
-                    <ellipse cx="86" cy="126" rx="54" ry="8" fill="rgba(0, 0, 0, 0.35)" />
-                    <path d="M126 54 C150 54, 152 94, 126 94" fill="none" stroke="#F8EFE2" stroke-width="10" stroke-linecap="round" />
-                    <path d="M40 44 H130 V96 C130 116, 110 124, 85 124 C60 124, 40 116, 40 96 Z" fill="#9E2233" />
-                    <path d="M40 52 H130 V62 H40 Z" fill="rgba(243, 201, 105, 0.25)" />
-                    <ellipse cx="85" cy="44" rx="45" ry="11" fill="#F8EFE2" />
-                    <ellipse cx="85" cy="45" rx="39" ry="8.5" fill="#5D3222" />
-                    <path d="M85 49 C80 44, 76 41, 79 39 C81 37, 84 39, 85 41 C86 39, 89 37, 91 39 C94 41, 90 44, 85 49 Z" fill="#FFF2E0" />
-                    <rect x="64" y="37" width="9" height="8" rx="3" fill="#FFFDF8" transform="rotate(-10 68 41)" />
-                    <rect x="96" y="36" width="9" height="8" rx="3" fill="#FFFDF8" transform="rotate(12 100 40)" />
-                    <path d="M108 42 L119 18 C122 12, 130 14, 129 21" fill="none" stroke="#FBF4EA" stroke-width="6" stroke-linecap="round" />
-                    <path d="M108 42 L119 18 C122 12, 130 14, 129 21" fill="none" stroke="#C83446" stroke-width="6" stroke-dasharray="4 5" stroke-linecap="round" />
+              <div class="night-window-stage">
+                <button class="night-window-btn" id="night-window-btn" type="button" aria-label="Cửa sổ đêm Noel">
+                  <svg class="night-window-svg" viewBox="0 0 180 142" aria-hidden="true">
+                    <rect x="24" y="10" width="132" height="118" rx="66" fill="#131B2E" stroke="#633827" stroke-width="7" />
+                    <circle cx="116" cy="48" r="14" fill="#FFF3C4" opacity="0.92" />
+                    <circle cx="62" cy="42" r="2" fill="#FFF8E0" />
+                    <circle cx="84" cy="30" r="1.6" fill="#FFF8E0" />
+                    <circle cx="136" cy="72" r="1.8" fill="#FFF8E0" />
+                    <circle cx="52" cy="78" r="2.1" fill="#FFF8E0" />
+                    <path d="M30 112 Q90 96 150 112 L150 124 L30 124 Z" fill="#F4ECE1" />
+                    <polygon points="52,110 66,76 80,110" fill="#1E4D3B" />
+                    <polygon points="104,110 118,80 132,110" fill="#255B46" />
+                    <line x1="90" y1="10" x2="90" y2="128" stroke="#633827" stroke-width="5" />
+                    <line x1="24" y1="74" x2="156" y2="74" stroke="#633827" stroke-width="5" />
+                    <rect x="16" y="124" width="148" height="10" rx="4" fill="#4E2A1C" />
                   </svg>
-                  <span class="cocoa-tap-hint">Chạm để khuấy cacao ấm</span>
+                  <span class="night-window-hint">Chạm cửa sổ để kéo rèm giữ ấm</span>
                 </button>
               </div>
 
               <p class="cozy-note-box" id="night-chill-note" aria-live="polite">
-                Tách cacao nóng đã pha sẵn, chạm vào bóng đèn hoặc ly cacao để giữ ấm đêm nay.
+                Đêm nay lạnh lắm đấy, bấm thử từng bóng đèn bên trên xem anh dặn gì nhé.
               </p>
             </article>
           </div>
@@ -773,7 +770,7 @@
     </div>
   </div>
 
-  <script src="config.js?v=20261223b"></script>
-  <script src="script.js?v=20261223b"></script>
+  <script src="config.js?v=20261223c"></script>
+  <script src="script.js?v=20261223c"></script>
 </body>
 </html>
