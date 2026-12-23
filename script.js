@@ -831,6 +831,8 @@
 
     const viewEm = $("view-em");
     const viewFireplace = $("view-fireplace");
+    const viewAdvent = $("view-advent");
+    const viewMoments = $("view-moments");
     const viewAnh = $("view-anh");
     const navEm = $("nav-links-em");
     const navAnh = $("nav-links-anh");
@@ -838,22 +840,52 @@
     const fireplaceBackBtn = $("fireplace-back-btn");
     const logoBtn = $("nf-logo-btn");
 
+    const emSubpages = {
+      fireplace: viewFireplace,
+      advent: viewAdvent,
+      moments: viewMoments,
+    };
+
     const profiles = CONFIG.netflixProfiles || [];
     let visitedEm = false;
     let nudgedAnhOnce = false;
 
-    function openFireplacePage() {
-      document.querySelectorAll("video[data-inline-clip]").forEach((v) => v.pause());
+    function pauseInlineVideos() {
+      let hadSound = false;
+      document.querySelectorAll("video[data-inline-clip]").forEach((v) => {
+        if (!v.muted) {
+          hadSound = true;
+          v.muted = true;
+          const btn = v.parentElement?.querySelector(".video-sound-btn");
+          if (btn) btn.textContent = "🔇";
+        }
+        v.pause();
+      });
+      if (hadSound) musicCtrl.resumeAfterClip();
+    }
+
+    function hideAllEmSubpages() {
+      Object.values(emSubpages).forEach((el) => {
+        if (el) el.hidden = true;
+      });
+    }
+
+    function openEmSubpage(pageKey) {
+      const targetView = emSubpages[pageKey];
+      if (!targetView) return;
+      pauseInlineVideos();
       if (theaterCtrl) theaterCtrl.close();
       if (viewEm) viewEm.hidden = true;
       if (viewAnh) viewAnh.hidden = true;
-      if (viewFireplace) viewFireplace.hidden = false;
+      hideAllEmSubpages();
+      targetView.hidden = false;
       if (ambientOrbit) ambientOrbit.style.display = "none";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function closeFireplaceToEm() {
-      if (viewFireplace) viewFireplace.hidden = true;
+    function backToEmHome() {
+      pauseInlineVideos();
+      hideAllEmSubpages();
       if (viewAnh) viewAnh.hidden = true;
       if (viewEm) viewEm.hidden = false;
       if (ambientOrbit) ambientOrbit.style.display = "";
@@ -864,6 +896,7 @@
       const prof = profiles.find((p) => p.id === profileId) || profiles[0];
       if (!prof) return;
 
+      pauseInlineVideos();
       if (theaterCtrl) theaterCtrl.close();
 
       if (activeAvatar) activeAvatar.src = prof.avatar;
@@ -872,7 +905,7 @@
       const isAnh = prof.id === "anh";
       const brandSub = $("nf-brand-sub");
       if (brandSub) brandSub.hidden = isAnh;
-      if (viewFireplace) viewFireplace.hidden = true;
+      hideAllEmSubpages();
       if (viewEm) viewEm.hidden = isAnh;
       if (viewAnh) viewAnh.hidden = !isAnh;
       if (navEm) navEm.hidden = isAnh;
@@ -942,20 +975,28 @@
         switchProfileView(switchBtnTarget.getAttribute("data-switch-to"), false);
         return;
       }
-      const fireplaceTrigger = e.target.closest('[data-open-episode="fireplace"]');
-      if (fireplaceTrigger) {
-        openFireplacePage();
+      if (e.target.closest("[data-back-em]")) {
+        backToEmHome();
+        return;
+      }
+      const episodeTrigger = e.target.closest("[data-open-episode]");
+      if (episodeTrigger) {
+        const ep = episodeTrigger.getAttribute("data-open-episode");
+        if (ep && emSubpages[ep]) {
+          openEmSubpage(ep);
+        }
       }
     });
 
     if (fireplaceBackBtn) {
-      fireplaceBackBtn.addEventListener("click", closeFireplaceToEm);
+      fireplaceBackBtn.addEventListener("click", backToEmHome);
     }
 
     if (logoBtn) {
       logoBtn.addEventListener("click", () => {
-        if (viewFireplace && !viewFireplace.hidden) {
-          closeFireplaceToEm();
+        const onSubpage = Object.values(emSubpages).some((el) => el && !el.hidden);
+        if (onSubpage) {
+          backToEmHome();
         } else {
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
@@ -1163,8 +1204,33 @@
   // =========================================================================
   function initAdventRow(sparkle, lightbox) {
     const grid = $("advent-grid");
+    const progressEl = $("advent-page-progress");
+    const unlockAllBtn = $("unlock-all-advent-btn");
     const boxes = CONFIG.adventBoxes || [];
     if (!grid) return;
+
+    function updateAdventProgress() {
+      const openedCount = grid.querySelectorAll(".advent-card.is-opened").length;
+      if (progressEl) {
+        progressEl.textContent = `Đã mở ${openedCount} / ${boxes.length} ô`;
+      }
+      if (unlockAllBtn && openedCount >= boxes.length && boxes.length > 0) {
+        unlockAllBtn.textContent = "Đã mở đủ 6 ô ✓";
+        unlockAllBtn.disabled = true;
+      }
+    }
+
+    function openAdventCard(card, burstSparkle = true) {
+      if (!card || card.classList.contains("is-opened")) return;
+      card.classList.add("is-opened");
+      const vid = card.querySelector("video");
+      if (vid) vid.play().catch(() => {});
+      if (burstSparkle) {
+        const rect = card.getBoundingClientRect();
+        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14, ["✦", "♥"]);
+      }
+      updateAdventProgress();
+    }
 
     grid.innerHTML = "";
     boxes.forEach((item) => {
@@ -1184,14 +1250,7 @@
           <span class="advent-teaser">${item.teaser}</span>
         </span>
       `;
-      front.addEventListener("click", () => {
-        if (card.classList.contains("is-opened")) return;
-        card.classList.add("is-opened");
-        const vid = card.querySelector("video");
-        if (vid) vid.play().catch(() => {});
-        const rect = card.getBoundingClientRect();
-        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14, ["✦", "♥"]);
-      });
+      front.addEventListener("click", () => openAdventCard(card, true));
 
       const back = document.createElement("div");
       back.className = "advent-face advent-back";
@@ -1226,18 +1285,35 @@
       card.appendChild(inner);
       grid.appendChild(card);
     });
+
+    updateAdventProgress();
+
+    if (unlockAllBtn) {
+      unlockAllBtn.addEventListener("click", () => {
+        const remaining = Array.from(grid.querySelectorAll(".advent-card:not(.is-opened)"));
+        remaining.forEach((card, idx) => {
+          setTimeout(() => openAdventCard(card, idx === remaining.length - 1), idx * 120);
+        });
+      });
+    }
   }
 
-  function initPosterRow(containerId, items, sparkle, lightbox) {
+  function initPosterRow(containerId, items, sparkle, lightbox, options = {}) {
     const stage = $(containerId);
     if (!stage || !Array.isArray(items)) return;
+
+    const {
+      cardClass = "nf-poster-card",
+      mediaClass = "nf-poster-media",
+      capClass = "nf-poster-cap",
+    } = options;
 
     stage.innerHTML = "";
     items.forEach((item) => {
       const card = document.createElement("article");
-      card.className = "nf-poster-card";
+      card.className = cardClass;
       const media = document.createElement("div");
-      media.className = "nf-poster-media";
+      media.className = mediaClass;
 
       if (item.type === "video") {
         const { box } = lightbox.createInlineClipElement(item);
@@ -1266,7 +1342,7 @@
       }
 
       const cap = document.createElement("div");
-      cap.className = "nf-poster-cap";
+      cap.className = capClass;
       cap.innerHTML = `<strong>${item.title || "Kỷ niệm"}</strong><span>${item.caption || ""}</span>`;
 
       card.appendChild(media);
@@ -1773,7 +1849,11 @@
 
     // Dữ liệu cho không gian Em
     initAdventRow(sparkle, lightbox);
-    initPosterRow("floating-gallery-stage", CONFIG.floatingMemories || [], sparkle, lightbox);
+    initPosterRow("floating-gallery-stage", CONFIG.floatingMemories || [], sparkle, lightbox, {
+      cardClass: "moment-polaroid-card",
+      mediaClass: "moment-polaroid-frame",
+      capClass: "moment-polaroid-cap",
+    });
     const locketData = (CONFIG.locketGallery || []).map((c, idx) => ({
       src: c.src,
       title: c.title || `Khoảnh khắc ${idx + 1}`,

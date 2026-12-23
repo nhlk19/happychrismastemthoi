@@ -146,8 +146,8 @@
         <nav class="nf-nav-links" id="nav-links-em" aria-label="Điều hướng góc của Em">
           <button type="button" class="nf-nav-link-btn" data-open-episode="letter">Thư của anh</button>
           <button type="button" class="nf-nav-link-btn" data-open-episode="fireplace">Lò sưởi</button>
-          <a href="#row-advent">6 Ô quà</a>
-          <a href="#row-moments">Khoảnh khắc</a>
+          <button type="button" class="nf-nav-link-btn" data-open-episode="advent">6 Ô quà</button>
+          <button type="button" class="nf-nav-link-btn" data-open-episode="moments">Khoảnh khắc</button>
         </nav>
 
         <!-- Điều hướng khi đang ở hồ sơ Anh -->
@@ -190,6 +190,12 @@
             <button class="nf-btn-info" type="button" data-open-episode="fireplace">
               Lò sưởi đêm đông
             </button>
+            <button class="nf-btn-info" type="button" data-open-episode="advent">
+              6 Ô quà bí mật
+            </button>
+            <button class="nf-btn-info" type="button" data-open-episode="moments">
+              Khoảnh khắc
+            </button>
           </div>
         </div>
 
@@ -199,28 +205,57 @@
       </section>
 
       <main class="nf-rows-container">
-        <section class="nf-row" id="row-advent">
+        <section class="nf-row" id="row-spaces">
           <div class="nf-row-head">
-            <h3>6 Ô Quà Bí Mật</h3>
+            <h3>Các Góc Kỷ Niệm</h3>
             <div class="nf-row-controls">
-              <span class="nf-row-hint">Lướt ngang để xem</span>
-              <button class="nf-row-arrow" type="button" data-scroll-row="advent-grid" data-dir="-1" aria-label="Lướt trái">‹</button>
-              <button class="nf-row-arrow" type="button" data-scroll-row="advent-grid" data-dir="1" aria-label="Lướt phải">›</button>
+              <span class="nf-row-hint">Chạm để mở trang riêng</span>
+              <button class="nf-row-arrow" type="button" data-scroll-row="nf-spaces-track" data-dir="-1" aria-label="Lướt trái">‹</button>
+              <button class="nf-row-arrow" type="button" data-scroll-row="nf-spaces-track" data-dir="1" aria-label="Lướt phải">›</button>
             </div>
           </div>
-          <div class="nf-cards-track" id="advent-grid"></div>
-        </section>
-
-        <section class="nf-row" id="row-moments">
-          <div class="nf-row-head">
-            <h3>Khoảnh Khắc & Video</h3>
-            <div class="nf-row-controls">
-              <span class="nf-row-hint">Lướt ngang để xem</span>
-              <button class="nf-row-arrow" type="button" data-scroll-row="floating-gallery-stage" data-dir="-1" aria-label="Lướt trái">‹</button>
-              <button class="nf-row-arrow" type="button" data-scroll-row="floating-gallery-stage" data-dir="1" aria-label="Lướt phải">›</button>
-            </div>
+          <div class="nf-cards-track" id="nf-spaces-track">
+            <button class="nf-space-card" type="button" data-open-episode="advent">
+              <div class="nf-space-thumb">
+                <img src="assets/design/gift-car-roses.jpg" alt="6 Ô Quà Bí Mật" loading="lazy" decoding="async" />
+                <span class="nf-space-tag">6 Ô Quà</span>
+              </div>
+              <div class="nf-space-meta">
+                <strong>6 Ô Quà Bí Mật</strong>
+                <span>Mở từng ô kỷ niệm anh sắp sẵn</span>
+              </div>
+            </button>
+            <button class="nf-space-card" type="button" data-open-episode="moments">
+              <div class="nf-space-thumb">
+                <img src="assets/design/moment-bon-appetit.jpg" alt="Khoảnh Khắc & Video" loading="lazy" decoding="async" />
+                <span class="nf-space-tag">Album</span>
+              </div>
+              <div class="nf-space-meta">
+                <strong>Khoảnh Khắc & Video</strong>
+                <span>Những tấm ảnh và clip đáng nhớ</span>
+              </div>
+            </button>
+            <button class="nf-space-card" type="button" data-open-episode="fireplace">
+              <div class="nf-space-thumb">
+                <img src="assets/noel/canva-velvet-card.jpg" alt="Lò Sưởi Đêm Đông" loading="lazy" decoding="async" />
+                <span class="nf-space-tag">Ấm áp</span>
+              </div>
+              <div class="nf-space-meta">
+                <strong>Lò Sưởi Đêm Đông</strong>
+                <span>Ngồi sưởi ấm và xem 5 chiếc tất</span>
+              </div>
+            </button>
+            <button class="nf-space-card" type="button" data-open-episode="letter">
+              <div class="nf-space-thumb">
+                <img src="assets/card/card-pixie-strip.jpg" alt="Thư Anh Gửi Em" loading="lazy" decoding="async" />
+                <span class="nf-space-tag">Thiệp</span>
+              </div>
+              <div class="nf-space-meta">
+                <strong>Thư Anh Gửi Em</strong>
+                <span>Đọc thư tay và xem 5 ảnh thiệp</span>
+              </div>
+            </button>
           </div>
-          <div class="nf-cards-track" id="floating-gallery-stage"></div>
         </section>
 
         <section class="nf-row" id="row-extras">
@@ -292,6 +327,61 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         TRANG RIÊNG: 6 Ô QUÀ BÍ MẬT (SẮP XẾP LƯỚI CÂN ĐỐI 3×2 / 2×3)
+         ==================================================================== -->
+    <div id="view-advent" class="view-subpage" hidden>
+      <div class="subpage-shell">
+        <div class="fireplace-page-top">
+          <button class="nf-back-home-btn fireplace-back-btn" type="button" data-back-em>
+            ← Quay lại trang chủ
+          </button>
+          <span class="fireplace-page-tag" id="advent-page-progress">Đã mở 0 / 6 ô</span>
+        </div>
+
+        <div class="subpage-card">
+          <div class="scene-header-center">
+            <h2 class="scene-title">6 Ô Quà Bí Mật</h2>
+            <p class="scene-subtext">
+              Chạm từng ô quà để mở khoảnh khắc bên trong, chạm thêm lần nữa vào ảnh để xem phóng to.
+            </p>
+            <div class="subpage-toolbar">
+              <button class="ghost-btn small-btn" id="unlock-all-advent-btn" type="button">
+                Mở hết một lượt
+              </button>
+            </div>
+          </div>
+
+          <div class="advent-page-grid" id="advent-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         TRANG RIÊNG: KHOẢNH KHẮC & VIDEO (BỐ CỤC ALBUM POLAROID ĐẸP MẮT)
+         ==================================================================== -->
+    <div id="view-moments" class="view-subpage" hidden>
+      <div class="subpage-shell">
+        <div class="fireplace-page-top">
+          <button class="nf-back-home-btn fireplace-back-btn" type="button" data-back-em>
+            ← Quay lại trang chủ
+          </button>
+          <span class="fireplace-page-tag">Khoảnh Khắc & Video</span>
+        </div>
+
+        <div class="subpage-card">
+          <div class="scene-header-center">
+            <h2 class="scene-title">Những Khoảnh Khắc Đáng Nhớ</h2>
+            <p class="scene-subtext">
+              Từng tấm ảnh và đoạn clip nhỏ được xếp gọn tại đây. Chạm vào từng khung để xem rõ hơn.
+            </p>
+          </div>
+
+          <div class="moments-page-grid" id="floating-gallery-stage"></div>
         </div>
       </div>
     </div>

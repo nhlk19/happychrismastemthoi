@@ -1231,6 +1231,188 @@ a {
   color: rgba(255, 255, 255, 0.78);
 }
 
+/* Thẻ các góc kỷ niệm trên trang chủ */
+.nf-space-card {
+  flex: 0 0 218px;
+  scroll-snap-align: start;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--nf-card);
+  color: #fff;
+  text-align: left;
+  overflow: hidden;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.nf-space-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--nf-gold);
+}
+
+.nf-space-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #141414;
+  overflow: hidden;
+}
+
+.nf-space-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.88;
+}
+
+.nf-space-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--nf-red);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.nf-space-meta {
+  padding: 10px 12px 12px;
+}
+
+.nf-space-meta strong {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 2px;
+}
+
+.nf-space-meta span {
+  display: block;
+  font-size: 0.74rem;
+  color: #b4b4b4;
+}
+
+/* ==========================================================================
+   TRANG RIÊNG: 6 Ô QUÀ BÍ MẬT & KHOẢNH KHẮC (BỐ CỤC ĐẸP MẮT)
+   ========================================================================== */
+.view-subpage {
+  position: relative;
+  min-height: 100dvh;
+  padding: 84px 16px 100px;
+  background:
+    radial-gradient(ellipse at 50% 15%, rgba(143, 29, 44, 0.26), transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(25, 68, 51, 0.22), transparent 55%),
+    #12090b;
+  animation: sceneEnter 0.42s ease;
+}
+
+.view-subpage[hidden] {
+  display: none;
+}
+
+.subpage-shell {
+  width: min(980px, 100%);
+  margin: 0 auto;
+}
+
+.subpage-card {
+  padding: 26px 18px 30px;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(252, 246, 237, 0.95) 0%, rgba(245, 232, 216, 0.97) 100%),
+    url("assets/noel/canva-ivory-stationery.jpg") center / cover;
+  border: 1px solid rgba(228, 189, 109, 0.58);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+.subpage-toolbar {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+.advent-page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.advent-page-grid .advent-card {
+  flex: none;
+  width: 100%;
+  height: 230px;
+}
+
+.moments-page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding-top: 8px;
+}
+
+.moment-polaroid-card {
+  position: relative;
+  background: #fcf7ef;
+  border-radius: 6px;
+  padding: 8px 8px 12px;
+  border: 1px solid rgba(212, 175, 106, 0.55);
+  box-shadow: 0 12px 28px rgba(28, 10, 12, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.moment-polaroid-card::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 44px;
+  height: 14px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(212, 175, 106, 0.52);
+  border-radius: 2px;
+  z-index: 3;
+}
+
+.moment-polaroid-card:nth-child(odd) { transform: rotate(-1.4deg); }
+.moment-polaroid-card:nth-child(even) { transform: rotate(1.4deg); }
+.moment-polaroid-card:hover { transform: rotate(0deg) translateY(-4px) scale(1.02); z-index: 5; }
+
+.moment-polaroid-frame {
+  position: relative;
+  aspect-ratio: 4 / 4.8;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #efe2d4;
+}
+
+.moment-polaroid-frame img,
+.moment-polaroid-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moment-polaroid-cap {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.moment-polaroid-cap strong {
+  display: block;
+  font-family: var(--font-editorial);
+  font-size: 1rem;
+  color: var(--crimson);
+}
+
+.moment-polaroid-cap span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
 /* ==========================================================================
    TRANG RIÊNG: LÒ SƯỞI ĐÊM ĐÔNG & ẢNH RƠI NHẸ
    ========================================================================== */
@@ -1709,6 +1891,11 @@ a {
   .nf-billboard { padding: 110px 44px 68px; min-height: 74dvh; }
   .nf-row { padding: 0 44px; }
   .nf-switch-banner { padding: 10px 44px 0; }
+  .nf-space-card { flex: 0 0 240px; }
+  .subpage-card { padding: 30px 34px 36px; }
+  .advent-page-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .advent-page-grid .advent-card { height: 268px; }
+  .moments-page-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
   .fireplace-room-card { padding: 32px 36px; }
   .falling-photo-item { width: 92px; }
   .anh-panel-card { padding: 30px 36px 34px; }
