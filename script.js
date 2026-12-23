@@ -122,7 +122,32 @@
   // =========================================================================
   // 1. CANVAS TUYẾT & PHÁO TIM/SAO
   // =========================================================================
-  function initSnowCanvas() {
+  function createSnowSprites() {
+    function makeSprite(radius, softEdge) {
+      const size = Math.ceil(radius * 2 + 2);
+      const off = document.createElement("canvas");
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext("2d");
+      const cx = size / 2;
+      const grad = octx.createRadialGradient(cx, cx, softEdge ? 0 : radius * 0.2, cx, cx, radius);
+      grad.addColorStop(0, "rgba(255, 252, 246, 1)");
+      grad.addColorStop(softEdge ? 0.42 : 0.62, "rgba(255, 248, 238, 0.72)");
+      grad.addColorStop(1, "rgba(255, 245, 235, 0)");
+      octx.fillStyle = grad;
+      octx.beginPath();
+      octx.arc(cx, cx, radius, 0, Math.PI * 2);
+      octx.fill();
+      return off;
+    }
+    return {
+      crisp: makeSprite(6, false),
+      soft: makeSprite(12, true),
+      bokeh: makeSprite(22, true),
+    };
+  }
+
+  function initSnowCanvas(sprites) {
     const canvas = $("snow-canvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -131,15 +156,16 @@
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const flakeCount = width < 640 ? 22 : 36;
+    const flakeCount = width < 640 ? 32 : 52;
     const flakes = Array.from({ length: flakeCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: 1.5 + Math.random() * 2.2,
-      vy: 0.7 + Math.random() * 1.1,
-      vx: (Math.random() - 0.5) * 0.4,
-      alpha: 0.3 + Math.random() * 0.4,
+      size: 4 + Math.random() * 6,
+      vy: 0.65 + Math.random() * 1.15,
+      vx: (Math.random() - 0.5) * 0.42,
+      alpha: 0.34 + Math.random() * 0.46,
       phase: Math.random() * Math.PI * 2,
+      sprite: Math.random() < 0.35 ? sprites.soft : sprites.crisp,
     }));
 
     let resizeTimer = null;
@@ -164,17 +190,170 @@
       for (const f of flakes) {
         f.phase += 0.03;
         f.y += f.vy;
-        f.x += f.vx + Math.sin(f.phase) * 0.3;
-        if (f.y > height + 6) {
-          f.y = -6;
+        f.x += f.vx + Math.sin(f.phase) * 0.34;
+        if (f.y > height + 10) {
+          f.y = -10;
           f.x = Math.random() * width;
         }
-        if (f.x > width + 6) f.x = -6;
-        if (f.x < -6) f.x = width + 6;
+        if (f.x > width + 10) f.x = -10;
+        if (f.x < -10) f.x = width + 10;
 
-        ctx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
-        ctx.fillRect(f.x, f.y, f.r, f.r);
+        ctx.globalAlpha = f.alpha;
+        ctx.drawImage(f.sprite, f.x - f.size * 0.5, f.y - f.size * 0.5, f.size, f.size);
       }
+      ctx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  function initBillboardSnowCanvas(sprites) {
+    const canvas = $("billboard-snow-canvas");
+    if (!canvas) return;
+    const container = canvas.parentElement;
+    const viewEm = $("view-em");
+    const retroCinema = $("nf-retro-cinema");
+    const ctx = canvas.getContext("2d");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let width = 0;
+    let height = 0;
+    let upperFlakes = [];
+    let bokehFlakes = [];
+    let frostStars = [];
+
+    function seedParticles() {
+      if (!width || !height) return;
+      const mobile = width < 640;
+      const flakeCount = mobile ? 76 : 128;
+      const bokehCount = mobile ? 26 : 46;
+      const starCount = mobile ? 14 : 26;
+
+      // Dồn mật độ tuyết dày ở nửa trên billboard để lấp khoảng trống ấm áp
+      upperFlakes = Array.from({ length: flakeCount }, (_, idx) => {
+        const denseTop = idx < flakeCount * 0.72;
+        const maxYRatio = denseTop ? 0.64 : 0.94;
+        return {
+          x: Math.random() * width,
+          y: Math.random() * height * maxYRatio,
+          size: denseTop ? 4.5 + Math.random() * 7.5 : 3.5 + Math.random() * 5.5,
+          vy: 0.45 + Math.random() * 1.05,
+          vx: (Math.random() - 0.5) * 0.48,
+          alpha: denseTop ? 0.45 + Math.random() * 0.48 : 0.28 + Math.random() * 0.4,
+          phase: Math.random() * Math.PI * 2,
+          freq: 0.02 + Math.random() * 0.025,
+          maxYRatio,
+          sprite: Math.random() < 0.4 ? sprites.soft : sprites.crisp,
+        };
+      });
+
+      bokehFlakes = Array.from({ length: bokehCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height * 0.54,
+        size: (mobile ? 12 : 16) + Math.random() * (mobile ? 18 : 26),
+        vy: 0.2 + Math.random() * 0.42,
+        vx: (Math.random() - 0.5) * 0.25,
+        alpha: 0.14 + Math.random() * 0.24,
+        phase: Math.random() * Math.PI * 2,
+      }));
+
+      frostStars = Array.from({ length: starCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height * 0.46,
+        r: 1.5 + Math.random() * 2.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.03 + Math.random() * 0.04,
+      }));
+    }
+
+    function syncSize() {
+      const nextW = container ? container.clientWidth : canvas.clientWidth;
+      const nextH = container ? container.clientHeight : canvas.clientHeight;
+      if (!nextW || !nextH) return false;
+      if (nextW !== width || nextH !== height) {
+        width = canvas.width = nextW;
+        height = canvas.height = nextH;
+        seedParticles();
+      }
+      return true;
+    }
+
+    function drawFrame(advance) {
+      if (!width || !height) return;
+      ctx.clearRect(0, 0, width, height);
+
+      for (const b of bokehFlakes) {
+        if (advance) {
+          b.phase += 0.015;
+          b.y += b.vy;
+          b.x += b.vx + Math.sin(b.phase) * 0.22;
+          if (b.y > height * 0.58) {
+            b.y = -b.size * 0.4;
+            b.x = Math.random() * width;
+          }
+          if (b.x > width + b.size) b.x = -b.size;
+          if (b.x < -b.size) b.x = width + b.size;
+        }
+        const fade = Math.max(0, 1 - Math.max(0, b.y / (height * 0.56) - 0.55) / 0.45);
+        ctx.globalAlpha = b.alpha * fade;
+        ctx.drawImage(sprites.bokeh, b.x - b.size * 0.5, b.y - b.size * 0.5, b.size, b.size);
+      }
+
+      for (const f of upperFlakes) {
+        if (advance) {
+          f.phase += f.freq;
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.phase) * 0.42;
+          if (f.y > height * f.maxYRatio) {
+            f.y = -10 - Math.random() * (height * 0.08);
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 10) f.x = -10;
+          if (f.x < -10) f.x = width + 10;
+        }
+        const normY = f.y / (height * f.maxYRatio);
+        const fade = normY > 0.68 ? Math.max(0, 1 - (normY - 0.68) / 0.32) : 1;
+        ctx.globalAlpha = f.alpha * fade;
+        ctx.drawImage(f.sprite, f.x - f.size * 0.5, f.y - f.size * 0.5, f.size, f.size);
+      }
+
+      ctx.strokeStyle = "rgba(255, 252, 246, 0.9)";
+      ctx.lineWidth = 1;
+      for (const s of frostStars) {
+        if (advance) s.phase += s.speed;
+        const twinkle = 0.28 + 0.58 * (0.5 + 0.5 * Math.sin(s.phase));
+        ctx.globalAlpha = twinkle;
+        ctx.beginPath();
+        ctx.moveTo(s.x - s.r, s.y);
+        ctx.lineTo(s.x + s.r, s.y);
+        ctx.moveTo(s.x, s.y - s.r);
+        ctx.lineTo(s.x, s.y + s.r);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    syncSize();
+    if (typeof ResizeObserver !== "undefined" && container) {
+      const ro = new ResizeObserver(() => {
+        if (syncSize() && reduced) drawFrame(false);
+      });
+      ro.observe(container);
+    }
+
+    if (reduced) {
+      drawFrame(false);
+      return;
+    }
+
+    let lastTick = 0;
+    function tick(now) {
+      requestAnimationFrame(tick);
+      if (document.hidden || (retroCinema && !retroCinema.hidden) || (viewEm && viewEm.hidden)) return;
+      if (!syncSize()) return;
+      if (now - lastTick < 33) return;
+      lastTick = now;
+      drawFrame(true);
     }
 
     requestAnimationFrame(tick);
@@ -1837,7 +2016,9 @@
   // =========================================================================
   document.addEventListener("DOMContentLoaded", () => {
     hydrateStaticText();
-    initSnowCanvas();
+    const snowSprites = createSnowSprites();
+    initSnowCanvas(snowSprites);
+    initBillboardSnowCanvas(snowSprites);
 
     const sparkle = createSparkleSystem();
     const musicCtrl = createMusicController();
