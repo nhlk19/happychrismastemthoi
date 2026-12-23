@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Mali:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css?v=20261223k" />
+  <link rel="stylesheet" href="style.css?v=20261223l" />
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -627,16 +627,15 @@
           <div class="saved-replies-box">
             <div class="saved-replies-head">
               <h3>Hộp thư đã lưu</h3>
-              <span class="sync-badge" id="sync-badge">Lưu trên trình duyệt</span>
+              <span class="sync-badge" id="sync-badge">Đang đồng bộ Online</span>
             </div>
             <div class="saved-replies-list" id="saved-replies-list">
               <p class="empty-replies-note">Chưa có lá thư nào được gửi.</p>
             </div>
             <details class="cloud-sync-tip">
-              <summary>Tùy chọn đồng bộ giữa điện thoại của em và máy của anh</summary>
+              <summary>Trạng thái đồng bộ Online giữa hai thiết bị</summary>
               <p>
-                Mặc định thư lưu tại trình duyệt đang mở. Nếu muốn em gửi từ điện thoại để anh mở máy mình đọc trực tiếp, anh có thể dán URL Firebase Realtime Database vào mục
-                <code>replySection.cloudEndpointUrl</code> trong file <code>config.js</code>.
+                Cây thông trang trí, lá thư gửi anh và các vé hẹn đều đang được đồng bộ trực tiếp qua Firebase Realtime Database để cả hai máy mở link đều xem chung được.
               </p>
             </details>
           </div>
@@ -770,7 +769,7 @@
     </div>
   </div>
 
-  <script src="config.js?v=20261223k"></script>
-  <script src="script.js?v=20261223k"></script>
+  <script src="config.js?v=20261223l"></script>
+  <script src="script.js?v=20261223l"></script>
 </body>
 </html>

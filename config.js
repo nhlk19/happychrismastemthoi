@@ -359,6 +359,9 @@ window.NOEL_CONFIG = {
     ],
   },
 
+  // Firebase Realtime Database dùng chung để đồng bộ giữa điện thoại của em & máy của anh
+  firebaseDbUrl: "https://chrismast-9fd0f-default-rtdb.asia-southeast1.firebasedatabase.app",
+
   // GÓC CỦA ANH — Tab 2: Tấm thư em viết gửi anh
   replySection: {
     title: "Tấm Thư Em Gửi Anh",
@@ -372,7 +375,7 @@ window.NOEL_CONFIG = {
     ],
     placeholder: "Viết những lời em muốn nhắn gửi cho anh vào đây...",
     submitText: "Dán dấu sáp & Gửi thư",
-    cloudEndpointUrl: "",
+    cloudEndpointUrl: "https://chrismast-9fd0f-default-rtdb.asia-southeast1.firebasedatabase.app/replies.json",
   },
 
   hugSection: {

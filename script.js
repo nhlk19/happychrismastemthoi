@@ -2037,8 +2037,39 @@
   }
 
   // =========================================================================
-  // 10. TRANG TRÍ CÂY THÔNG TEXTURE THẬT & LỜI CHÚC EM GỬI ANH (KHÔNG GIAN ANH)
+  // 10. ĐỒNG BỘ FIREBASE + CÂY THÔNG TEXTURE THẬT & TẤM THƯ (KHÔNG GIAN ANH)
   // =========================================================================
+  function getFirebaseBase() {
+    return (CONFIG.firebaseDbUrl || "").trim().replace(/\/+$/, "");
+  }
+
+  async function firebaseRead(path) {
+    const base = getFirebaseBase();
+    if (!base) return null;
+    try {
+      const res = await fetch(`${base}/${path}.json`);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function firebaseWrite(path, payload, method = "PUT") {
+    const base = getFirebaseBase();
+    if (!base) return false;
+    try {
+      const res = await fetch(`${base}/${path}.json`, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      return res.ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function renderRealisticBareTree(canvas) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -2226,10 +2257,21 @@
       if (Array.isArray(saved)) placedItems = saved;
     } catch (e) {}
 
-    function savePlaced() {
+    let treeSyncTimer = null;
+    function savePlaced(immediateCloud = false) {
       try {
         localStorage.setItem(TREE_STORAGE_KEY, JSON.stringify(placedItems));
       } catch (e) {}
+      if (!getFirebaseBase()) return;
+      clearTimeout(treeSyncTimer);
+      const pushCloud = () => {
+        firebaseWrite("tree", { items: placedItems, updatedAt: Date.now() }, "PUT");
+      };
+      if (immediateCloud) {
+        pushCloud();
+      } else {
+        treeSyncTimer = setTimeout(pushCloud, 350);
+      }
     }
 
     function updateAngleUi() {
@@ -2442,13 +2484,27 @@
         placedItems = [];
         activePlacedIdx = -1;
         pendingRot = 0;
-        savePlaced();
+        savePlaced(true);
         renderPlaced(-1);
         if (statusMsg) statusMsg.textContent = "Đã gỡ hết đồ, cây thông mộc sẵn sàng để em gắn lại.";
       });
     }
 
     renderPlaced(-1);
+
+    firebaseRead("tree").then((data) => {
+      if (data && Array.isArray(data.items)) {
+        placedItems = data.items;
+        activePlacedIdx = -1;
+        try {
+          localStorage.setItem(TREE_STORAGE_KEY, JSON.stringify(placedItems));
+        } catch (e) {}
+        renderPlaced(-1);
+        if (placedItems.length > 0 && statusMsg) {
+          statusMsg.textContent = `Đã tải cây thông (${placedItems.length} món) đồng bộ Online.`;
+        }
+      }
+    });
   }
 
   function initAnhWishesSection(sparkle) {
@@ -2462,7 +2518,7 @@
 
     const replyCfg = CONFIG.replySection || {};
     const STORAGE_KEY = "noel_bae_replies_v1";
-    const endpoint = (replyCfg.cloudEndpointUrl || "").trim();
+    const endpoint = (replyCfg.cloudEndpointUrl || "").trim() || (getFirebaseBase() ? `${getFirebaseBase()}/replies.json` : "");
 
     let selectedMood = (replyCfg.quickMoods && replyCfg.quickMoods[0]) || "Giáng Sinh an lành";
     let localReplies = [];
@@ -2558,8 +2614,9 @@
         } catch (err) {}
         renderReplies(localReplies);
         textarea.value = "";
-        if (statusEl) statusEl.textContent = "Đã lưu lời chúc gửi anh tại đây.";
+        if (statusEl) statusEl.textContent = "Đã dán dấu sáp và gửi lời nhắn lên hộp thư chung.";
         if (copyBtn) copyBtn.hidden = false;
+        playStockingBellChime(4, true);
 
         const rect = form.getBoundingClientRect();
         sparkle.burst(rect.left + rect.width / 2, rect.top + 80, 18, ["♥", "✦"]);
@@ -2613,6 +2670,7 @@
         try {
           localStorage.setItem(HUG_KEY, String(hugCount));
         } catch (e) {}
+        firebaseWrite("hugs", { count: hugCount, updatedAt: Date.now() }, "PUT");
         if (hugToast && hugMsgs.length > 0) {
           hugToast.textContent = hugMsgs[(hugCount - 1) % hugMsgs.length];
         }
@@ -2620,6 +2678,16 @@
         sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, ["♥", "✦"]);
       });
     }
+
+    firebaseRead("hugs").then((data) => {
+      if (data && typeof data.count === "number" && data.count > hugCount) {
+        hugCount = data.count;
+        if (hugCountEl) hugCountEl.textContent = String(hugCount);
+        try {
+          localStorage.setItem(HUG_KEY, String(hugCount));
+        } catch (e) {}
+      }
+    });
   }
 
   // =========================================================================
@@ -2647,48 +2715,63 @@
       badge.classList.toggle("is-complete", done);
     }
 
-    grid.innerHTML = "";
-    coupons.forEach((item, idx) => {
-      const card = document.createElement("button");
-      card.type = "button";
-      const isClaimed = claimed.has(idx);
-      card.className = `coupon-ticket${isClaimed ? " is-claimed" : ""}`;
-      card.innerHTML = `
-        <div class="coupon-main">
-          <span class="coupon-code">${item.code}</span>
-          <h4 class="coupon-title">${item.title}</h4>
-          <p class="coupon-desc">${item.desc}</p>
-        </div>
-        <div class="coupon-stub">
-          <span class="coupon-validity">${item.validity}</span>
-          <span class="coupon-seal">${isClaimed ? "ĐÃ GIỮ KÈO ✓" : "GIỮ VÉ NÀY"}</span>
-        </div>
-      `;
+    function renderCoupons() {
+      grid.innerHTML = "";
+      coupons.forEach((item, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        const isClaimed = claimed.has(idx);
+        card.className = `coupon-ticket${isClaimed ? " is-claimed" : ""}`;
+        card.innerHTML = `
+          <div class="coupon-main">
+            <span class="coupon-code">${item.code}</span>
+            <h4 class="coupon-title">${item.title}</h4>
+            <p class="coupon-desc">${item.desc}</p>
+          </div>
+          <div class="coupon-stub">
+            <span class="coupon-validity">${item.validity}</span>
+            <span class="coupon-seal">${isClaimed ? "ĐÃ GIỮ KÈO ✓" : "GIỮ VÉ NÀY"}</span>
+          </div>
+        `;
 
-      card.addEventListener("click", () => {
-        const sealEl = card.querySelector(".coupon-seal");
-        if (claimed.has(idx)) {
-          claimed.delete(idx);
-          card.classList.remove("is-claimed");
-          if (sealEl) sealEl.textContent = "GIỮ VÉ NÀY";
-        } else {
-          claimed.add(idx);
-          card.classList.add("is-claimed");
-          if (sealEl) sealEl.textContent = "ĐÃ GIỮ KÈO ✓";
-          playStockingBellChime(idx % 5, claimed.size === coupons.length);
-          const rect = card.getBoundingClientRect();
-          sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, ["✦", "♥", "★"]);
-        }
+        card.addEventListener("click", () => {
+          const sealEl = card.querySelector(".coupon-seal");
+          if (claimed.has(idx)) {
+            claimed.delete(idx);
+            card.classList.remove("is-claimed");
+            if (sealEl) sealEl.textContent = "GIỮ VÉ NÀY";
+          } else {
+            claimed.add(idx);
+            card.classList.add("is-claimed");
+            if (sealEl) sealEl.textContent = "ĐÃ GIỮ KÈO ✓";
+            playStockingBellChime(idx % 5, claimed.size === coupons.length);
+            const rect = card.getBoundingClientRect();
+            sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, ["✦", "♥", "★"]);
+          }
+          const arr = Array.from(claimed);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+          } catch (e) {}
+          firebaseWrite("coupons", { claimed: arr, updatedAt: Date.now() }, "PUT");
+          updateCounter();
+        });
+
+        grid.appendChild(card);
+      });
+      updateCounter();
+    }
+
+    renderCoupons();
+
+    firebaseRead("coupons").then((data) => {
+      if (data && Array.isArray(data.claimed)) {
+        claimed = new Set(data.claimed);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(claimed)));
         } catch (e) {}
-        updateCounter();
-      });
-
-      grid.appendChild(card);
+        renderCoupons();
+      }
     });
-
-    updateCounter();
   }
 
   function initSnowglobe(sparkle, snowSprites) {
