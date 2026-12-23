@@ -735,12 +735,16 @@
       // Bảo đảm nhạc Giáng Sinh phát xuyên suốt khúc video 30s retro này
       musicCtrl.revealAndPlay();
 
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
       triggerFlashCut(() => {
         if (loginScreen) loginScreen.classList.add("is-leaving");
         retroCinema.hidden = false;
         video.currentTime = 0;
-        video.muted = false;
-        video.volume = 0.55;
+        // Trên điện thoại (iOS/Android), phát video có tiếng sẽ bị hệ điều hành cắt mất nhạc YouTube,
+        // nên mặc định tắt tiếng clip trên mobile để nhạc Giáng Sinh chạy xuyên suốt (có nút Bật tiếng clip riêng).
+        video.muted = isMobile;
+        video.volume = 0.45;
         updateMuteLabel();
         video.play().catch(() => {
           video.muted = true;
@@ -1025,13 +1029,17 @@
         video.autoplay = true;
         video.loop = true;
         video.playsInline = true;
-        video.muted = false;
+        // Mặc định tắt tiếng clip khi phóng to để không bị mất nhạc nền Giáng Sinh trên điện thoại
+        video.muted = true;
         activeVideo = video;
-        musicCtrl.pauseForClip();
-        video.play().catch(() => {
-          video.muted = true;
-          video.play().catch(() => {});
+        video.addEventListener("volumechange", () => {
+          if (!video.muted && video.volume > 0) {
+            musicCtrl.pauseForClip();
+          } else {
+            musicCtrl.resumeAfterClip();
+          }
         });
+        video.play().catch(() => {});
         mediaWrap.appendChild(video);
       } else {
         const img = document.createElement("img");
