@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#3E1D2B"/>
+      <stop offset="100%" stop-color="#1C0B12"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE89E" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#F5C252" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="240" rx="22" fill="#FFF7EE"/>
+  <circle cx="120" cy="108" r="76" fill="url(#sky)" stroke="#F5C252" stroke-width="5"/>
+  <circle cx="120" cy="112" r="46" fill="url(#glow)"/>
+  <path d="M52 138 Q120 124 188 138 A74 74 0 0 1 52 138 Z" fill="#FFF9F2"/>
+  <polygon points="84,126 120,86 156,126" fill="#A82034"/>
+  <rect x="92" y="124" width="56" height="32" rx="4" fill="#FFF0DF"/>
+  <rect x="112" y="134" width="16" height="22" rx="3" fill="#7D4933"/>
+  <rect x="98" y="132" width="10" height="10" rx="2" fill="#FFE07D"/>
+  <rect x="132" y="132" width="10" height="10" rx="2" fill="#FFE07D"/>
+  <polygon points="74,136 86,108 98,136" fill="#1E4D3B"/>
+  <polygon points="146,136 158,108 170,136" fill="#1E4D3B"/>
+  <circle cx="92" cy="70" r="3" fill="#FFF"/>
+  <circle cx="150" cy="64" r="2.5" fill="#FFF"/>
+  <circle cx="72" cy="96" r="2.5" fill="#FFE89E"/>
+  <circle cx="164" cy="92" r="3" fill="#FFE89E"/>
+  <rect x="70" y="176" width="100" height="30" rx="10" fill="#8E182A"/>
+  <rect x="78" y="182" width="84" height="8" rx="4" fill="#F5C252"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <rect width="240" height="240" rx="22" fill="#FFF6EC"/>
+  <rect x="28" y="42" width="184" height="14" rx="7" fill="#7A4631"/>
+  <path d="M56 56 L56 122 C56 138 40 144 40 158 C40 172 55 182 72 178 L88 174 C98 170 98 152 84 146 L84 56 Z" fill="#CF344A"/>
+  <rect x="52" y="52" width="36" height="18" rx="6" fill="#FFFDF9"/>
+  <path d="M112 56 L112 132 C112 148 96 154 96 168 C96 182 111 192 128 188 L144 184 C154 180 154 162 140 156 L140 56 Z" fill="#1E4D3B"/>
+  <rect x="108" y="52" width="36" height="18" rx="6" fill="#FFFDF9"/>
+  <path d="M166 56 L166 118 C166 134 150 140 150 154 C150 168 165 178 182 174 L196 170 C206 166 206 148 192 142 L192 56 Z" fill="#F4BE4F"/>
+  <rect x="162" y="52" width="36" height="18" rx="6" fill="#FFFDF9"/>
+  <circle cx="70" cy="100" r="6" fill="#FFE8A3"/>
+  <circle cx="126" cy="108" r="6" fill="#CF344A"/>
+  <circle cx="180" cy="96" r="6" fill="#FFFDF9"/>
+  <text x="120" y="216" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#A82034">Cozy Noel Night</text>
+</svg>

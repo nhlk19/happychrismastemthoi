@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#141414" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
+  <title>NOELFLIX — Giáng Sinh 2026</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Mali:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="sparkle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Ảnh bay ẩn/hiện xung quanh màn hình trên desktop (khi ở không gian Em) -->
+  <div class="ambient-orbit" id="ambient-orbit" aria-hidden="true"></div>
+
+  <!-- Lớp lóe sáng chuyển cảnh điện ảnh -->
+  <div class="nf-flash-layer" id="nf-flash-layer" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       MÀN HÌNH 0: CỔNG BẬT ÂM THANH -> INTRO GHÉP CHỮ NOELFLIX + TUDUM
+       ====================================================================== -->
+  <section class="nf-intro-cinema" id="nf-intro-cinema" aria-label="Intro mở màn Noelflix">
+    <!-- Bước chạm đầu để trình duyệt mở khóa 100% âm thanh Tudum & nhạc Noel -->
+    <div class="nf-gate-stage" id="nf-gate-stage">
+      <span class="nf-gate-kicker">24 • 12 • 2026</span>
+      <div class="nf-gate-n">N</div>
+      <button class="nf-gate-btn" id="nf-gate-start-btn" type="button">
+        <span aria-hidden="true">▶</span> Bắt đầu
+      </button>
+      <p class="nf-gate-hint">Mở loa để nghe trọn tiếng mở màn và nhạc Giáng Sinh</p>
+    </div>
+
+    <div class="nf-logo-stage" id="nf-logo-stage" hidden>
+      <div class="nf-light-ribbons" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="nf-assemble-wordmark" id="nf-assemble-wordmark" aria-label="NOELFLIX">
+        <span style="--i:0">N</span>
+        <span style="--i:1">O</span>
+        <span style="--i:2">E</span>
+        <span style="--i:3">L</span>
+        <span style="--i:4">F</span>
+        <span style="--i:5">L</span>
+        <span style="--i:6">I</span>
+        <span style="--i:7">X</span>
+      </div>
+      <p class="nf-intro-date">24 • 12 • 2026</p>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MÀN HÌNH 1: CHỌN PROFILE NETFLIX (EM / ANH)
+       ====================================================================== -->
+  <section class="nf-login-screen is-waiting" id="nf-login-screen" aria-label="Chọn hồ sơ">
+    <div class="nf-login-inner">
+      <div class="nf-wordmark" aria-label="NOELFLIX">NOELFLIX</div>
+      <p class="nf-edition-sub">Giáng Sinh 2026</p>
+
+      <h1 class="nf-who-title">Chọn hồ sơ để bắt đầu</h1>
+
+      <div class="nf-profiles-grid" id="nf-profiles-grid"></div>
+
+      <p class="nf-profile-toast" id="nf-profile-toast">
+        Chọn <strong>Em</strong> trước để mở quà và thư của anh, sau đó sang <strong>Anh</strong> để trang trí cây và gửi lời chúc.
+      </p>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MÀN HÌNH 1.5: VIDEO 30S RETRO + NHẠC GIÁNG SINH + END-CARD UNBOXING
+       ====================================================================== -->
+  <section class="nf-retro-cinema" id="nf-retro-cinema" hidden aria-label="Video kỷ niệm Retro">
+    <div class="nf-reel-stage" id="nf-reel-stage">
+      <video
+        id="nf-intro-video"
+        class="nf-intro-video"
+        src="assets/intro/noelflix-intro.mp4"
+        playsinline
+        preload="metadata"
+      ></video>
+
+      <!-- Lớp phủ Retro Camcorder nhẹ GPU -->
+      <div class="retro-warm-tint" aria-hidden="true"></div>
+      <div class="retro-vignette" aria-hidden="true"></div>
+      <div class="retro-viewfinder" aria-hidden="true">
+        <span class="vf-corner tl"></span>
+        <span class="vf-corner tr"></span>
+        <span class="vf-corner bl"></span>
+        <span class="vf-corner br"></span>
+      </div>
+
+      <div class="nf-reel-hud">
+        <div class="nf-reel-top">
+          <div class="retro-rec-pill">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span>REC • 24.12.2026 • TAPE 01</span>
+          </div>
+          <div class="nf-reel-actions">
+            <button class="nf-reel-btn" id="nf-reel-mute-btn" type="button">Tắt tiếng clip</button>
+            <button class="nf-reel-btn nf-skip-btn" id="nf-reel-skip-btn" type="button">Vào trang chủ →</button>
+          </div>
+        </div>
+        <div class="nf-reel-bottom">
+          <p class="nf-reel-caption" id="nf-reel-caption">Những buổi hẹn bình yên bên nhau</p>
+          <div class="nf-reel-progress-track">
+            <div class="nf-reel-progress-bar" id="nf-reel-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Đoạn kết sau khi hết video 30s -->
+      <div class="nf-reel-endcard" id="nf-reel-endcard" hidden>
+        <div class="endcard-inner">
+          <span class="endcard-kicker">24 • 12 • 2026</span>
+          <h2 class="endcard-quote">Anh muốn thêm nhiều video unboxing cùng em nữa.</h2>
+          <p class="endcard-sub">Sắp bước vào góc quà Noel của em...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MÀN HÌNH 2: ỨNG DỤNG CHÍNH (TÁCH RIÊNG KHÔNG GIAN EM & ANH)
+       ====================================================================== -->
+  <div class="nf-app is-hidden" id="nf-app">
+    <header class="nf-navbar" id="nf-navbar">
+      <div class="nf-nav-left">
+        <div class="nf-brand-stack">
+          <button class="nf-nav-logo" id="nf-logo-btn" type="button">NOELFLIX</button>
+          <button class="nf-brand-sub" id="nf-brand-sub" type="button" data-switch-to="anh">
+            Xong rồi thì qua bên anh nhé
+          </button>
+        </div>
+
+        <!-- Điều hướng khi đang ở hồ sơ Em -->
+        <nav class="nf-nav-links" id="nav-links-em" aria-label="Điều hướng góc của Em">
+          <button type="button" class="nf-nav-link-btn" data-open-episode="letter">Thư của anh</button>
+          <button type="button" class="nf-nav-link-btn" data-open-episode="fireplace">Lò sưởi</button>
+          <a href="#row-advent">6 Ô quà</a>
+          <a href="#row-moments">Khoảnh khắc</a>
+        </nav>
+
+        <!-- Điều hướng khi đang ở hồ sơ Anh -->
+        <nav class="nf-nav-links" id="nav-links-anh" hidden aria-label="Điều hướng góc của Anh">
+          <a href="#anh-tree-section">Trang trí cây thông</a>
+          <a href="#anh-reply-section">Lời chúc gửi anh</a>
+          <button type="button" class="nf-nav-link-btn nf-nav-accent" data-switch-to="em">← Về phần của Em</button>
+        </nav>
+      </div>
+
+      <div class="nf-nav-right">
+        <button class="nf-nav-replay-btn" id="nf-replay-intro-btn" type="button">Xem lại Intro</button>
+        <button class="nf-switch-profile-btn" id="nf-switch-profile-btn" type="button" title="Đổi hồ sơ">
+          <img id="nf-active-avatar" src="assets/card/card-bow.jpg" alt="Profile" />
+          <span id="nf-active-name">Em</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         KHÔNG GIAN CỦA EM: TẤT CẢ ẢNH, QUÀ, CLIP, LÒ SƯỞI & THƯ CỦA ANH
+         ==================================================================== -->
+    <div id="view-em">
+      <section class="nf-billboard">
+        <div class="nf-billboard-bg"></div>
+        <div class="nf-billboard-vignette"></div>
+
+        <div class="nf-billboard-content">
+          <div class="nf-series-badge">
+            <span class="nf-n-badge">N</span>
+            <span>DÀNH RIÊNG CHO EM • 24.12.2026</span>
+          </div>
+          <h2 class="nf-hero-title" id="hero-title">Giáng Sinh An Lành, Em</h2>
+          <p class="nf-hero-desc" id="hero-subtitle"></p>
+
+          <div class="nf-hero-actions">
+            <button class="nf-btn-play" type="button" data-open-episode="letter">
+              <span aria-hidden="true">▶</span> Mở thư của anh
+            </button>
+            <button class="nf-btn-info" type="button" data-open-episode="fireplace">
+              Lò sưởi đêm đông
+            </button>
+          </div>
+        </div>
+
+        <div class="nf-billboard-preview" aria-hidden="true">
+          <img src="assets/card/card-pixie-strip.jpg" alt="" class="nf-preview-strip" decoding="async" />
+        </div>
+      </section>
+
+      <main class="nf-rows-container">
+        <section class="nf-row" id="row-advent">
+          <div class="nf-row-head">
+            <h3>6 Ô Quà Bí Mật</h3>
+            <div class="nf-row-controls">
+              <span class="nf-row-hint">Lướt ngang để xem</span>
+              <button class="nf-row-arrow" type="button" data-scroll-row="advent-grid" data-dir="-1" aria-label="Lướt trái">‹</button>
+              <button class="nf-row-arrow" type="button" data-scroll-row="advent-grid" data-dir="1" aria-label="Lướt phải">›</button>
+            </div>
+          </div>
+          <div class="nf-cards-track" id="advent-grid"></div>
+        </section>
+
+        <section class="nf-row" id="row-moments">
+          <div class="nf-row-head">
+            <h3>Khoảnh Khắc & Video</h3>
+            <div class="nf-row-controls">
+              <span class="nf-row-hint">Lướt ngang để xem</span>
+              <button class="nf-row-arrow" type="button" data-scroll-row="floating-gallery-stage" data-dir="-1" aria-label="Lướt trái">‹</button>
+              <button class="nf-row-arrow" type="button" data-scroll-row="floating-gallery-stage" data-dir="1" aria-label="Lướt phải">›</button>
+            </div>
+          </div>
+          <div class="nf-cards-track" id="floating-gallery-stage"></div>
+        </section>
+
+        <section class="nf-row" id="row-extras">
+          <div class="nf-row-head">
+            <h3>Thư Viện Locket</h3>
+            <div class="nf-row-controls">
+              <span class="nf-row-hint">Lướt ngang để xem</span>
+              <button class="nf-row-arrow" type="button" data-scroll-row="nf-extras-track" data-dir="-1" aria-label="Lướt trái">‹</button>
+              <button class="nf-row-arrow" type="button" data-scroll-row="nf-extras-track" data-dir="1" aria-label="Lướt phải">›</button>
+            </div>
+          </div>
+          <div class="nf-cards-track" id="nf-extras-track"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ====================================================================
+         TRANG RIÊNG: LÒ SƯỞI ĐÊM ĐÔNG & ẢNH RƠI NHẸ (THUỘC HỒ SƠ EM)
+         ==================================================================== -->
+    <div id="view-fireplace" class="view-fireplace" hidden>
+      <div class="fireplace-falling-layer" id="fireplace-falling-layer" aria-hidden="true"></div>
+
+      <div class="fireplace-page-shell">
+        <div class="fireplace-page-top">
+          <button class="nf-back-home-btn fireplace-back-btn" id="fireplace-back-btn" type="button">
+            ← Quay lại trang chủ
+          </button>
+          <span class="fireplace-page-tag">Lò Sưởi Đêm Đông</span>
+        </div>
+
+        <div class="fireplace-room-card">
+          <div class="fireplace-scene-grid">
+            <div class="fireplace-copy-col">
+              <span class="cozy-badge" id="couple-badge"></span>
+              <h2 class="scene-title">Lò Sưởi Đêm Đông</h2>
+              <p class="scene-subtext" id="hero-subtitle-ep"></p>
+              <div class="distance-pill">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span id="distance-note"></span>
+              </div>
+              <div class="ornament-toast" id="sock-toast" aria-live="polite">
+                Chạm từng chiếc tất treo trên bệ lò sưởi để đọc lời nhắn của anh.
+              </div>
+            </div>
+            <div class="fireplace-visual-col">
+              <div class="mantel-stage">
+                <div class="stockings-row" id="stockings-row"></div>
+                <svg class="fireplace-svg" viewBox="0 0 340 240" role="img" aria-label="Lò sưởi Giáng Sinh">
+                  <defs>
+                    <radialGradient id="fireGlow" cx="50%" cy="65%" r="55%">
+                      <stop offset="0%" stop-color="#FFE082" stop-opacity="0.95" />
+                      <stop offset="60%" stop-color="#E57A35" stop-opacity="0.45" />
+                      <stop offset="100%" stop-color="#2D100D" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <rect x="26" y="18" width="288" height="18" rx="6" fill="#633827" />
+                  <rect x="40" y="36" width="260" height="182" rx="10" fill="#8C2F39" />
+                  <path d="M40 72 H300 M40 108 H300 M40 144 H300" stroke="rgba(255,235,215,0.16)" stroke-width="1.5" />
+                  <path d="M95 218 L95 112 Q170 72 245 112 L245 218 Z" fill="#210D0C" />
+                  <ellipse cx="170" cy="174" rx="82" ry="54" fill="url(#fireGlow)" class="fire-aura" />
+                  <path class="flame f-outer" d="M170 116 C198 148, 206 184, 170 202 C134 184, 142 148, 170 116 Z" fill="#E97233" />
+                  <path class="flame f-inner" d="M170 140 C188 160, 192 186, 170 200 C148 186, 152 160, 170 140 Z" fill="#FFE07D" />
+                  <rect x="130" y="196" width="80" height="14" rx="7" fill="#4E2A1C" transform="rotate(-6 170 203)" />
+                  <rect x="134" y="198" width="74" height="13" rx="6" fill="#3B1E13" transform="rotate(7 170 203)" />
+                  <rect x="52" y="0" width="12" height="18" rx="3" fill="#FFF7EE" />
+                  <circle cx="58" cy="-4" r="4" fill="#FFE07D" class="tree-twinkle t1" />
+                  <rect x="20" y="216" width="300" height="16" rx="6" fill="#4E2A1C" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         KHÔNG GIAN CỦA ANH: CHỈ CÓ TRANG TRÍ CÂY THÔNG & LỜI CHÚC EM GỬI ANH
+         ==================================================================== -->
+    <div id="view-anh" hidden>
+      <section class="anh-hero-header">
+        <div class="anh-hero-inner">
+          <span class="anh-kicker">Góc Của Anh • Giáng Sinh 2026</span>
+          <h2 class="anh-hero-title">Cây Thông & Lời Chúc Từ Em</h2>
+          <p class="anh-hero-desc">
+            Không gian này dành để em trang trí cây thông giúp anh và gửi lại những lời chúc cho mùa Noel năm nay.
+          </p>
+        </div>
+      </section>
+
+      <main class="anh-workspace">
+        <!-- Phần 1: Trang trí cây thông cho anh -->
+        <section class="anh-panel-card" id="anh-tree-section">
+          <div class="scene-header-center">
+            <h2 class="scene-title" id="decorate-title">Trang Trí Cây Thông Cho Anh</h2>
+            <p class="scene-subtext" id="decorate-subtitle"></p>
+          </div>
+
+          <div class="decorate-workspace">
+            <div class="accessory-panel">
+              <div class="panel-title-row">
+                <h3 class="panel-mini-title">Phụ kiện trang trí</h3>
+                <span class="task-counter" id="decorate-counter">Đã gắn 0 món</span>
+              </div>
+              <p class="panel-mini-hint">
+                Chọn một món (hoặc kéo thả) rồi chạm lên tán cây để gắn. Chạm vào món đã treo để gỡ xuống.
+              </p>
+              <div class="accessory-tray" id="accessory-tray"></div>
+              <div class="decorate-tools">
+                <button class="ghost-btn small-btn" id="undo-ornament-btn" type="button">Gỡ món vừa gắn</button>
+                <button class="ghost-btn small-btn" id="clear-ornament-btn" type="button">Làm lại</button>
+              </div>
+              <p class="decorate-status-msg" id="decorate-status-msg" aria-live="polite">
+                Cây thông đã có sẵn đèn và ngôi sao. Em gắn thêm phụ kiện cho hoàn chỉnh giúp anh.
+              </p>
+            </div>
+
+            <div class="decorate-tree-canvas-wrap">
+              <div class="decorate-tree-canvas" id="decorate-tree-canvas">
+                <svg class="cozy-tree-svg" viewBox="0 0 340 395" role="img" aria-label="Cây thông Noel dành cho anh">
+                  <defs>
+                    <radialGradient id="decStarGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#FFE89E" stop-opacity="0.98" />
+                      <stop offset="100%" stop-color="#F6C453" stop-opacity="0" />
+                    </radialGradient>
+                    <linearGradient id="decPineTop" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#2B674F" />
+                      <stop offset="100%" stop-color="#173D2E" />
+                    </linearGradient>
+                    <linearGradient id="decPineMid" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#225541" />
+                      <stop offset="100%" stop-color="#123225" />
+                    </linearGradient>
+                    <radialGradient id="baubleRed" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#F47A88" />
+                      <stop offset="55%" stop-color="#A82034" />
+                      <stop offset="100%" stop-color="#5E0E1A" />
+                    </radialGradient>
+                    <radialGradient id="baubleGold" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#FFF2B8" />
+                      <stop offset="60%" stop-color="#D4A64A" />
+                      <stop offset="100%" stop-color="#8A6118" />
+                    </radialGradient>
+                  </defs>
+                  <ellipse cx="170" cy="364" rx="135" ry="16" fill="rgba(255, 245, 232, 0.14)" />
+                  <rect x="152" y="304" width="36" height="54" rx="6" fill="#5D3524" />
+                  <rect x="86" y="324" width="44" height="34" rx="5" fill="#9E2233" />
+                  <rect x="104" y="324" width="7" height="34" fill="#D4AF6A" />
+                  <rect x="86" y="337" width="44" height="6" fill="#D4AF6A" />
+                  <rect x="212" y="327" width="40" height="31" rx="5" fill="#1F513E" />
+                  <rect x="228" y="327" width="7" height="31" fill="#E8D8C3" />
+                  <rect x="212" y="339" width="40" height="5" fill="#E8D8C3" />
+                  <path d="M170 156 C124 210, 74 256, 44 308 Q170 334 296 308 C266 256, 216 210, 170 156 Z" fill="url(#decPineMid)" />
+                  <path d="M170 104 C136 150, 96 188, 70 232 Q170 256 270 232 C244 188, 204 150, 170 104 Z" fill="url(#decPineTop)" />
+                  <path d="M170 56 C144 92, 118 124, 98 158 Q170 178 242 158 C222 124, 196 92, 170 56 Z" fill="url(#decPineTop)" />
+                  <path d="M116 136 Q170 158 224 136" fill="none" stroke="#E5C072" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6" />
+                  <path d="M90 206 Q170 236 250 206" fill="none" stroke="#FFF0D4" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 7" />
+                  <path d="M68 278 Q170 310 272 278" fill="none" stroke="#E5C072" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6" />
+                  <circle cx="145" cy="128" r="8.5" fill="url(#baubleRed)" />
+                  <circle cx="204" cy="192" r="9.5" fill="url(#baubleGold)" />
+                  <circle cx="118" cy="264" r="9.5" fill="url(#baubleRed)" />
+                  <circle cx="185" cy="122" r="3.5" fill="#FFE89E" class="tree-twinkle t1" />
+                  <circle cx="132" cy="198" r="4" fill="#FFE89E" class="tree-twinkle t2" />
+                  <circle cx="222" cy="264" r="4" fill="#FFE89E" class="tree-twinkle t3" />
+                  <circle cx="170" cy="42" r="30" fill="url(#decStarGlow)" class="star-halo" />
+                  <path class="tree-star" d="M170 16 L176.5 33 L194 35 L181 47 L184 64 L170 55 L156 64 L159 47 L146 35 L163.5 33 Z" fill="url(#baubleGold)" />
+                </svg>
+                <div class="placed-ornaments-layer" id="placed-ornaments-layer"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Phần 2: Lời chúc em muốn gửi anh -->
+        <section class="anh-panel-card" id="anh-reply-section">
+          <div class="scene-header-center">
+            <h2 class="scene-title" id="reply-title">Lời Chúc Em Gửi Anh</h2>
+            <p class="scene-subtext" id="reply-subtitle"></p>
+          </div>
+
+          <form class="reply-form" id="reply-form">
+            <div class="mood-chips" id="mood-chips"></div>
+            <textarea
+              id="reply-textarea"
+              class="reply-textarea"
+              rows="4"
+              placeholder="Viết lời chúc của em gửi đến anh..."
+              required
+            ></textarea>
+            <div class="reply-form-actions">
+              <button class="velvet-btn" id="reply-submit-btn" type="submit">Gửi lời chúc cho anh</button>
+              <button class="ghost-btn" id="copy-reply-btn" type="button" hidden>Sao chép lời chúc</button>
+            </div>
+            <p class="reply-save-status" id="reply-save-status" aria-live="polite"></p>
+          </form>
+
+          <div class="saved-replies-box">
+            <div class="saved-replies-head">
+              <h3>Lời chúc đã lưu tại đây</h3>
+              <span class="sync-badge" id="sync-badge">Lưu trên trình duyệt</span>
+            </div>
+            <div class="saved-replies-list" id="saved-replies-list">
+              <p class="empty-replies-note">Chưa có lời chúc nào được gửi.</p>
+            </div>
+            <details class="cloud-sync-tip">
+              <summary>Tùy chọn đồng bộ giữa điện thoại của em và máy của anh</summary>
+              <p>
+                Mặc định lời chúc lưu tại trình duyệt đang mở. Nếu muốn em gửi từ điện thoại để anh mở máy mình đọc trực tiếp, anh có thể dán URL Firebase Realtime Database vào mục
+                <code>replySection.cloudEndpointUrl</code> trong file <code>config.js</code>.
+              </p>
+            </details>
+          </div>
+
+          <div class="finale-extras">
+            <div class="hug-mini-box">
+              <button id="hug-btn" class="velvet-btn" type="button">Gửi anh một cái ôm</button>
+              <div class="hug-counter-row">
+                Đã gửi: <strong id="hug-count">0</strong> cái ôm
+              </div>
+              <p class="hug-toast" id="hug-toast">Chạm để gửi hơi ấm từ xa.</p>
+            </div>
+            <div class="coupon-ticket">
+              <span class="coupon-tag" id="coupon-tag">LỜI HẸN</span>
+              <h4 class="coupon-title" id="coupon-title">Ngày Gặp Lại</h4>
+              <p class="coupon-text" id="coupon-text"></p>
+              <div class="coupon-footer" id="coupon-footer"></div>
+            </div>
+          </div>
+
+          <div class="ep-footer-nav">
+            <button class="ghost-btn" type="button" data-switch-to="em">← Quay lại phần quà của Em</button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="nf-footer">
+      <p>NOELFLIX • Giáng Sinh 2026</p>
+    </footer>
+  </div>
+
+  <!-- ======================================================================
+       MODAL XEM PHONG THƯ CỦA ANH (DÀNH CHO HỒ SƠ EM)
+       ====================================================================== -->
+  <div class="nf-theater-modal" id="nf-theater-modal" hidden role="dialog" aria-modal="true">
+    <div class="nf-theater-backdrop" id="nf-theater-backdrop"></div>
+    <div class="nf-theater-dialog">
+      <div class="nf-theater-topbar">
+        <button class="nf-back-home-btn" id="nf-theater-close" type="button">← Quay lại</button>
+        <span class="nf-theater-ep-pill" id="nf-theater-ep-pill">Thư Anh Gửi Em</span>
+      </div>
+
+      <div class="nf-theater-body">
+        <!-- PHONG THƯ & 5 ẢNH PHẦN THIỆP NHẢY THEO THỨ TỰ 1 → 5 -->
+        <section class="episode-pane" id="ep-letter">
+          <div class="scene-header-center">
+            <h2 class="scene-title" id="letter-section-title">Thư Anh Gửi Em</h2>
+            <p class="scene-subtext" id="letter-section-subtitle"></p>
+          </div>
+
+          <div class="envelope-wrapper" id="envelope-wrapper">
+            <div class="envelope-back"></div>
+            <div class="envelope-letter-preview" aria-hidden="true">
+              <div class="preview-lines"><span></span><span></span><span></span></div>
+            </div>
+            <div class="envelope-pocket"></div>
+            <div class="envelope-flap"></div>
+            <button id="open-envelope-btn" class="wax-seal-btn" type="button" aria-label="Mở phong thư">
+              <span class="wax-seal-heart">♥</span>
+              <span class="wax-seal-label" id="open-envelope-label">Mở thư</span>
+            </button>
+          </div>
+
+          <div class="opened-letter-stage" id="opened-letter-stage" hidden>
+            <p class="letter-ring-hint" id="letter-ring-hint">
+              Chạm lần lượt vào các tấm ảnh <strong>1 → 5</strong> xung quanh để xem rõ và đọc hết các đoạn thư.
+            </p>
+            <div class="letter-orbit-stage">
+              <div class="card-photos-ring" id="card-photos-ring"></div>
+              <article class="letter-paper">
+                <div class="letter-paper-top">
+                  <span class="segment-pill" id="segment-pill">Đoạn 1 / 4</span>
+                  <span class="letter-stamp">24 • 12</span>
+                </div>
+                <h3 class="letter-greeting" id="letter-greeting">Gửi em,</h3>
+                <p class="letter-segment-text" id="letter-segment-text"></p>
+                <p class="letter-closing" id="letter-closing" hidden></p>
+                <div class="segment-controls">
+                  <button class="ghost-btn" id="prev-segment-btn" type="button" hidden>← Đoạn trước</button>
+                  <button class="velvet-btn small-velvet" id="next-segment-btn" type="button">Đọc tiếp →</button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini TV Nhạc Noel -->
+  <aside class="music-widget" id="music-widget" aria-label="Trình phát nhạc Noel">
+    <div class="music-widget-head">
+      <div class="music-head-left">
+        <span class="vinyl-disc" aria-hidden="true"><span class="vinyl-core"></span></span>
+        <div class="music-meta">
+          <strong id="music-track-label">90s New York, Carols in the Car</strong>
+          <span id="music-status-text">Nhạc Noel sẵn sàng</span>
+        </div>
+      </div>
+      <div class="music-head-actions">
+        <button id="music-play-btn" class="music-mini-btn" type="button" aria-label="Phát hoặc tạm dừng nhạc">▶</button>
+        <button id="music-collapse-btn" class="music-mini-btn" type="button" aria-label="Thu gọn hoặc mở khung nhạc">▾</button>
+      </div>
+    </div>
+    <div class="music-tv-screen" id="music-tv-screen">
+      <div id="yt-player-wrap">
+        <div id="yt-player"></div>
+      </div>
+      <audio id="local-audio" loop preload="auto"></audio>
+      <p class="music-help-tip" id="music-help-tip" hidden>
+        Chạm nút ▶ giữa khung video để bật tiếng.
+      </p>
+      <div class="music-file-warning" id="music-file-warning" hidden>
+        <p>Đang mở trực tiếp dạng file (<code>file://</code>) nên YouTube chặn nhúng. Hệ thống bật tạm <strong>Hộp Nhạc Noel</strong>, hoặc mở qua:</p>
+        <a href="http://localhost:4173" class="music-localhost-link">http://localhost:4173</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MODAL LIGHTBOX PHÓNG TO ẢNH / CLIP -->
+  <div id="lightbox-modal" class="lightbox-modal" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-dialog">
+      <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Đóng">✕</button>
+      <div class="lightbox-media-wrap" id="lightbox-media-wrap"></div>
+      <div class="lightbox-meta">
+        <h4 class="lightbox-title" id="lightbox-title"></h4>
+        <p class="lightbox-caption" id="lightbox-caption"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
