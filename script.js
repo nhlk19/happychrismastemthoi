@@ -2354,14 +2354,14 @@
       const ctx = canvas.getContext("2d");
       const w = (canvas.width = 194);
       const h = (canvas.height = 194);
-      const flakes = Array.from({ length: 42 }, () => ({
+      const flakes = Array.from({ length: 76 }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        size: 3 + Math.random() * 5,
-        vy: 0.35 + Math.random() * 0.65,
-        vx: (Math.random() - 0.5) * 0.35,
-        alpha: 0.45 + Math.random() * 0.45,
-        sprite: Math.random() < 0.35 ? snowSprites.soft : snowSprites.crisp,
+        size: 3 + Math.random() * 5.5,
+        vy: 0.38 + Math.random() * 0.72,
+        vx: (Math.random() - 0.5) * 0.4,
+        alpha: 0.48 + Math.random() * 0.48,
+        sprite: Math.random() < 0.38 ? snowSprites.soft : snowSprites.crisp,
       }));
 
       let lastTick = 0;
@@ -2371,15 +2371,20 @@
         if (now - lastTick < 33) return;
         lastTick = now;
 
-        if (swirlingBoost > 0) swirlingBoost *= 0.94;
+        if (swirlingBoost > 0) swirlingBoost *= 0.955;
         ctx.clearRect(0, 0, w, h);
 
+        const cx = w * 0.5;
+        const cy = h * 0.5;
         for (const f of flakes) {
-          if (swirlingBoost > 0.2) {
-            f.x += f.vx * (1 + swirlingBoost * 2.2) + (Math.random() - 0.5) * swirlingBoost;
-            f.y += f.vy - swirlingBoost * 0.55;
+          if (swirlingBoost > 0.25) {
+            // Xoáy tròn tuyết bên trong cầu khi lắc mạnh
+            const dx = f.x - cx;
+            const dy = f.y - cy;
+            f.x += (-dy * 0.045 * swirlingBoost) + (Math.random() - 0.5) * swirlingBoost * 0.9;
+            f.y += (dx * 0.045 * swirlingBoost) - swirlingBoost * 0.42 + (Math.random() - 0.5) * swirlingBoost * 0.5;
           } else {
-            f.x += f.vx + Math.sin(now * 0.002 + f.y * 0.05) * 0.22;
+            f.x += f.vx + Math.sin(now * 0.002 + f.y * 0.05) * 0.24;
             f.y += f.vy;
           }
           if (f.y > h + 6) {
@@ -2403,7 +2408,7 @@
 
     function triggerShake(sourceEl) {
       shakes += 1;
-      swirlingBoost = 4.2;
+      swirlingBoost = 7.4;
       if (globeBtn) {
         globeBtn.classList.remove("is-shaking");
         void globeBtn.offsetWidth;
@@ -2416,7 +2421,7 @@
       playStockingBellChime((shakes - 1) % 5, false);
       const rect = (sourceEl || globeBtn)?.getBoundingClientRect();
       if (rect) {
-        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, ["❄", "✦", "♥"]);
+        sparkle.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22, ["❄", "✦", "♥"]);
       }
     }
 
